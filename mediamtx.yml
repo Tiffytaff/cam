@@ -7,10 +7,19 @@ rtmp: no
 hls: no
 webrtc: no
 srt: no
+moq: no
 api: no
 paths:
+  # solange niemand sendet, laeuft die Schwarz-Datei in Schleife (ab MediaMTX 1.16.0)
+  magic1:
+    source: publisher
+    alwaysAvailable: true
+    alwaysAvailableFile: ./black_magic1.mp4
   magic2:
     source: publisher
-    # solange niemand sendet, laeuft schwarz.mp4 in Schleife (ab MediaMTX 1.16.0)
     alwaysAvailable: true
-    alwaysAvailableFile: ./schwarz.mp4
+    alwaysAvailableFile: ./black_magic2.mp4
+  klingel:
+    source: publisher
+    alwaysAvailable: true
+    alwaysAvailableFile: ./black_klingel.mp4

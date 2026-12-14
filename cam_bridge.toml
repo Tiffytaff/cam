@@ -1,0 +1,51 @@
+# Konfiguration fuer cam_bridge.py: ein FTP-Server, ein Abschnitt je Kamera.
+# Relative Pfade gelten ab dem Projektordner.
+
+[ftp]
+port = 2121
+passive_ports = "50000-50010"
+upload_dir = "ftp_upload"
+
+[mediamtx]
+exe = "mediamtx/mediamtx.exe"   # wird gestartet, falls noch nicht laufend
+config = "mediamtx.yml"
+
+[stream]
+gap_seconds = 2        # Schwarz zwischen zwei Clips derselben Kamera
+black_seconds = 2      # Laenge der Schwarz-Dateien
+
+# Je Kamera:
+#   match      = Anfang des Dateinamens, den die Kamera hochlaedt
+#   url        = Stream, Pfad muss in mediamtx.yml stehen
+#   width/height/fps/codec = muessen zu den Aufnahmen passen
+#   black_file = wird bei jedem Start neu erzeugt, Name muss in mediamtx.yml stehen
+
+[[camera]]
+name = "magic1"
+match = "Magic 1_"
+url = "rtsp://127.0.0.1:8554/magic1"
+width = 1920
+height = 1080
+fps = 15
+codec = "h264"
+black_file = "black_magic1.mp4"
+
+[[camera]]
+name = "magic2"
+match = "Magic 2_"
+url = "rtsp://127.0.0.1:8554/magic2"
+width = 1920
+height = 1080
+fps = 15
+codec = "h264"
+black_file = "black_magic2.mp4"
+
+[[camera]]
+name = "klingel"
+match = "Klingel_"
+url = "rtsp://127.0.0.1:8554/klingel"
+width = 2048
+height = 2048
+fps = 15
+codec = "h265"
+black_file = "black_klingel.mp4"
