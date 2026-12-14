@@ -1,0 +1,41 @@
+# Kopieren nach config.toml und anpassen. config.toml NICHT ins Git einchecken.
+# Relative Pfade gelten ab dem Ordner dieser Datei.
+
+[ftp]
+host = "0.0.0.0"
+port = 2121
+user = "reolink"
+password = ""            # besser per Umgebungsvariable MAGIC2_FTP_PASSWORD (ueberschreibt diesen Wert)
+passive_ports = "50000-50010"   # diese Ports ebenfalls in der Firewall freigeben
+
+[paths]
+upload_dir  = "ftp_upload"
+archive_dir = "archive"
+log_file    = "magic2.log"
+ffmpeg_log  = "ffmpeg.log"
+
+[filter]
+# Regex auf den relativen Pfad (Unterordner/Dateiname) unterhalb von upload_dir.
+# LEER = alle Videos der Hub-Kameras akzeptieren. Erst nach Blick auf echte
+# Beispieldateien festlegen (siehe README, Abschnitt "Dateischema").
+# Beispiel (nur raten, nicht uebernehmen!):  "Magic2|_02_"
+camera_regex = ""
+video_extensions = [".mp4", ".mov", ".avi", ".mkv"]
+
+[output]
+rtsp_url = "rtsp://127.0.0.1:8554/magic2"
+width  = 1280      # an die Hub-Aufloesung der Magic 2 anpassen
+height = 720
+fps    = 15
+crf    = 26
+
+[behavior]
+after_processing = "archive"   # "archive" oder "delete"
+max_queue        = 5           # max. wartende Clips; weitere werden verworfen
+cleanup_days     = 7           # Archiv + Upload-Ordner nach N Tagen leeren (0 = aus)
+max_clip_seconds = 180         # Sicherheitsgrenze pro Clip
+gap_seconds      = 2           # Schwarz zwischen direkt aufeinanderfolgenden Clips
+
+[tools]
+ffmpeg  = "ffmpeg"             # oder z. B. "C:/tools/ffmpeg/bin/ffmpeg.exe"
+ffprobe = ""                   # leer = neben ffmpeg
