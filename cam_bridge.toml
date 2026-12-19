@@ -6,6 +6,12 @@ port = 2121
 passive_ports = "50000-50010"
 upload_dir = "ftp_upload"
 
+[log]
+file = "cam_bridge.log"   # alle Meldungen, hoechstens 5 Dateien zu je 5 MB
+
+[cleanup]
+keep_days = 14         # aeltere Dateien in upload_dir werden geloescht (0 = nie)
+
 [mediamtx]
 exe = "mediamtx/mediamtx.exe"   # wird gestartet, falls noch nicht laufend
 config = "mediamtx.yml"
@@ -13,11 +19,14 @@ config = "mediamtx.yml"
 [stream]
 gap_seconds = 2        # Schwarz zwischen zwei Clips derselben Kamera
 black_seconds = 2      # Laenge der Schwarz-Dateien
+audio = true           # Ton mitsenden (AAC 16000 Hz Mono, Schwarz = Stille)
+test_tone = false      # true = Pfeifton im Schwarzbild, nur zum Testen des Tonwegs
 
 # Je Kamera:
 #   match      = Anfang des Dateinamens, den die Kamera hochlaedt
 #   url        = Stream, Pfad muss in mediamtx.yml stehen
 #   width/height/fps/codec = muessen zu den Aufnahmen passen
+#   transcode = true: Clips beim Senden in 'codec' und Groesse umwandeln (sonst unveraendert)
 #   black_file = wird bei jedem Start neu erzeugt, Name muss in mediamtx.yml stehen
 
 [[camera]]
@@ -47,5 +56,6 @@ url = "rtsp://127.0.0.1:8554/klingel"
 width = 2048
 height = 2048
 fps = 15
-codec = "h265"
+codec = "h264"         # Blue Iris zeigte H.265 nicht an
+transcode = true       # die Klingel liefert H.265
 black_file = "black_klingel.mp4"

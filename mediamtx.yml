@@ -1,5 +1,6 @@
 # Minimale MediaMTX-Konfiguration (Start: .\mediamtx\mediamtx.exe .\mediamtx.yml)
 logLevel: info
+writeQueueSize: 4096            # groesserer Puffer je Leser, gegen 'reader is too slow'
 rtsp: yes
 rtspAddress: 127.0.0.1:8554     # nur lokal; Blue Iris laeuft auf demselben PC
 rtspTransports: [tcp]

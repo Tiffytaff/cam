@@ -7,7 +7,7 @@ Hub --FTP--> cam_bridge.py --ffmpeg -c copy--> MediaMTX --RTSP--> Blue Iris / VL
                                                (schwarz, solange nichts gesendet wird)
 ```
 
-Die Clips werden nicht neu codiert. Ton wird weggelassen.
+Die Clips werden nicht neu codiert, außer bei Kameras mit `transcode = true` (Klingel: H.265 → H.264, weil Blue Iris das H.265 nicht anzeigte). Ton wird mitgesendet (AAC 16 kHz Mono), das Schwarzbild hat eine stille Tonspur. Abschalten mit `[stream] audio = false`.
 
 ## Einrichtung
 
@@ -38,6 +38,14 @@ Alle Kameras laden auf denselben FTP-Server. [cam_bridge.toml](cam_bridge.toml) 
 
 Neue Kamera: Abschnitt `[[camera]]` in `cam_bridge.toml` und Pfad in `mediamtx.yml` ergänzen, dann das Skript neu starten.
 
+## Logdatei
+
+Alle Meldungen (Skript, FTP, MediaMTX, ffmpeg) stehen auf dem Bildschirm und in `cam_bridge.log` (höchstens 5 Dateien zu je 5 MB). Die Meldungen eines MediaMTX, das schon vorher lief, fehlen.
+
+## Aufräumen
+
+Beim Start und danach einmal am Tag werden Dateien in `upload_dir` gelöscht, die älter als `[cleanup] keep_days` (14) Tage sind, ohne Papierkorb. `0` schaltet das ab.
+
 ## Hub einrichten
 
 FTP für die Kamera in der Reolink-App bzw. im Reolink Client: Server = IP des PCs, Port `2121`, anonym, Dateityp Video, Zeitplan Bewegung. Anonyme Anmeldung funktioniert mit Hub und Klingel.
@@ -50,5 +58,4 @@ New-NetFirewallRule -DisplayName "cam_bridge FTP" -Direction Inbound -Protocol T
 
 ## Noch offen
 
-- Archivieren und Aufräumen: hochgeladene Dateien bleiben liegen.
 - Test mit Blue Iris.

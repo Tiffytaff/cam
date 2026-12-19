@@ -232,3 +232,4 @@ mediamtx/
 *.mp4
 auto.crt
 auto.key
+test/
