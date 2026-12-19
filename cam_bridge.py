@@ -4,7 +4,8 @@ All cameras upload clips to ONE FTP server (anonymous). The beginning of the fil
 tells which camera it is. The clip is passed through to that camera's MediaMTX path
 without re-encoding (or converted, if the camera has 'transcode = true'). While nothing is sent, MediaMTX loops a black file.
 
-Usage:  python cam_bridge.py [config.toml]     (default: cam_bridge.toml, needs the .venv)
+Usage:  python cam_bridge.py [config.toml] [--tray]   (default: cam_bridge.toml, needs the .venv)
+        --tray: hide the console and show an icon next to the clock (see tray.py)
 MediaMTX is started by this script if it is not running yet, and stopped with it.
 Test:   curl.exe -T "some clip.mp4" ftp://127.0.0.1:2121/
 """
@@ -300,10 +301,44 @@ def create_server(ftp, cameras, queues):
     return FTPServer(("0.0.0.0", ftp["port"]), UploadHandler)
 
 
+def serve_with_tray(server, log_file):
+    """Like serve_forever, but also ends with "Quit" in the menu of the icon."""
+    import tray                   # only needed here (pystray, Pillow)
+    quit_requested = tray.start(log_file, BASE_DIR)
+    try:
+        while not quit_requested.is_set():
+            server.ioloop.loop(timeout=0.5, blocking=False)     # one round of the FTP server
+    except KeyboardInterrupt:
+        pass
+    finally:
+        tray.stop()
+        server.close_all()
+
+
+def run():
+    """With --tray the console is hidden: show it again if something goes wrong."""
+    if "--tray" not in sys.argv:
+        main()
+        return
+    try:
+        main()
+    except (Exception, SystemExit) as error:
+        if isinstance(error, SystemExit) and error.code in (None, 0):
+            raise
+        logging.getLogger("cam_bridge").error("stopped: %s", error, exc_info=not isinstance(error, SystemExit))
+        import ctypes
+        ctypes.windll.user32.ShowWindow(ctypes.windll.kernel32.GetConsoleWindow(), 9)
+        print(f"cam_bridge stopped: {error}")
+        input("Press Enter to close")
+
+
 def main():
-    config = load_config(sys.argv[1] if len(sys.argv) > 1 else BASE_DIR / "cam_bridge.toml")
+    args = [a for a in sys.argv[1:] if a != "--tray"]
+    use_tray = "--tray" in sys.argv
+    config = load_config(args[0] if args else BASE_DIR / "cam_bridge.toml")
     cameras = config["camera"]
-    setup_logging(BASE_DIR / config.get("log", {}).get("file", "cam_bridge.log"))
+    log_file = BASE_DIR / config.get("log", {}).get("file", "cam_bridge.log")
+    setup_logging(log_file)
     log("cam_bridge starting")
 
     queues = {}                   # one waiting line per camera
@@ -326,10 +361,13 @@ def main():
     try:
         server = create_server(config["ftp"], cameras, queues)
         log("ready - press Ctrl+C to stop")
-        server.serve_forever(timeout=1)   # keeps the program running; Ctrl+C ends it
+        if use_tray:
+            serve_with_tray(server, log_file)
+        else:
+            server.serve_forever(timeout=1)   # keeps the program running; Ctrl+C ends it
     finally:
         stop_mediamtx(mediamtx)
 
 
 if __name__ == "__main__":
-    main()
+    run()

@@ -46,6 +46,14 @@ Neue Kamera: Abschnitt `[[camera]]` in `cam_bridge.toml` und Pfad in `mediamtx.y
 
 Alle Meldungen (Skript, FTP, MediaMTX, ffmpeg) stehen auf dem Bildschirm und in `cam_bridge.log` (höchstens 5 Dateien zu je 5 MB). Die Meldungen eines MediaMTX, das schon vorher lief, fehlen.
 
+## Symbol neben der Uhr
+
+`start.bat` startet die Bridge mit versteckter Konsole und einem Symbol im Infobereich. Ein Klick zeigt oder versteckt die Konsole, das Menü bietet „Open log file“, „Open folder“ und „Quit“. Das X der Konsole ist abgeschaltet.
+
+Autostart: `Win+R`, `shell:startup`, dort eine Verknüpfung zu `start.bat` ablegen.
+
+Zur Fehlersuche ohne Symbol: `.venv\Scripts\python.exe cam_bridge.py`
+
 ## Aufräumen
 
 Beim Start und danach einmal am Tag werden Dateien in `upload_dir` gelöscht, die älter als `[cleanup] keep_days` (14) Tage sind, ohne Papierkorb. `0` schaltet das ab.
