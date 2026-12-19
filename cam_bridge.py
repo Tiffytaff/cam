@@ -66,7 +66,7 @@ def load_config(path):
     return config
 
 
-def make_black_file(camera, seconds, audio, test_tone=False):
+def make_black_file(camera, seconds, audio, test_tone=False, noise=0):
     """Create (or overwrite) the black file with the same parameters as the camera clips."""
     target = BASE_DIR / camera["black_file"]
     # test_tone: audible beep instead of silence, only to check the sound path
@@ -78,6 +78,8 @@ def make_black_file(camera, seconds, audio, test_tone=False):
         "-i", f"color=c=black:s={camera['width']}x{camera['height']}:r={camera['fps']}",
         *(["-f", "lavfi", "-i", sound] if audio else []),
         "-t", str(seconds),
+        # weak, changing noise: the picture is never exactly the same, so data keeps flowing
+        *(["-vf", f"noise=alls={noise}:allf=t"] if noise > 0 else []),
         "-c:v", ENCODERS[camera["codec"]],
         "-preset", "veryfast",
         "-pix_fmt", "yuv420p",
@@ -307,7 +309,8 @@ def main():
     queues = {}                   # one waiting line per camera
     for camera in cameras:
         make_black_file(camera, config["stream"]["black_seconds"], config["stream"]["audio"],
-                        config["stream"].get("test_tone", False))
+                        config["stream"].get("test_tone", False),
+                        config["stream"].get("black_noise", 0))
         queues[camera["name"]] = queue.Queue()
         threading.Thread(
             target=send_clips,

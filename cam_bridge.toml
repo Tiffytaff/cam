@@ -18,7 +18,8 @@ config = "mediamtx.yml"
 
 [stream]
 gap_seconds = 2        # Schwarz zwischen zwei Clips derselben Kamera
-black_seconds = 2      # Laenge der Schwarz-Dateien
+black_seconds = 30     # Laenge der Schwarz-Dateien (verzoegert den Clip nicht)
+black_noise = 3        # Rauschen im Schwarzbild (0 = aus). 2 war fuer Blue Iris zu wenig, ab 4 viele Daten
 audio = true           # Ton mitsenden (AAC 16000 Hz Mono, Schwarz = Stille)
 test_tone = false      # true = Pfeifton im Schwarzbild, nur zum Testen des Tonwegs
 

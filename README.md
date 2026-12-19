@@ -38,6 +38,10 @@ Alle Kameras laden auf denselben FTP-Server. [cam_bridge.toml](cam_bridge.toml) 
 
 Neue Kamera: Abschnitt `[[camera]]` in `cam_bridge.toml` und Pfad in `mediamtx.yml` ergänzen, dann das Skript neu starten.
 
+## Schwarzbild
+
+`[stream] black_noise` legt schwaches, wechselndes Rauschen über das Schwarzbild (`0` = reines Schwarz). Zum Prüfen, ob Blue Iris ein völlig unbewegtes Bild als Signalausfall wertet.
+
 ## Logdatei
 
 Alle Meldungen (Skript, FTP, MediaMTX, ffmpeg) stehen auf dem Bildschirm und in `cam_bridge.log` (höchstens 5 Dateien zu je 5 MB). Die Meldungen eines MediaMTX, das schon vorher lief, fehlen.
