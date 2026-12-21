@@ -12,7 +12,7 @@ from pathlib import Path
 
 from reolink_aio.api import Host
 
-CONFIG = Path(__file__).with_name("config.toml")
+CONFIG = Path(__file__).with_name("cambridgestream.toml")
 EVENT_PUSH = 33                   # message number of motion / AI / visitor events
 
 
@@ -22,11 +22,11 @@ def log(text):
 
 def load_config():
     if not CONFIG.exists():
-        sys.exit("config.toml is missing - copy config.example.toml and fill it in")
+        sys.exit("cambridgestream.toml is missing - run setup.bat and fill it in")
     with open(CONFIG, "rb") as file:
         config = tomllib.load(file)
     if not config["hub"]["password"]:
-        sys.exit("Please enter the password of the hub in stream\\config.toml")
+        sys.exit("Please enter the password of the hub in stream\\cambridgestream.toml")
     return config
 
 

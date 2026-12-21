@@ -1,0 +1,26 @@
+# Kopieren nach cambridgestream.toml und ausfuellen. Die Datei kommt nicht in Git.
+
+[hub]
+ip = "192.168.178.97"
+user = "admin"
+password = ""          # Passwort des Hubs, nur in cambridgestream.toml eintragen
+
+[camera]
+name = "Magic 2"       # Name der Kamera wie im Hub
+
+[rtsp]
+port = 554
+sub = "/Preview_02_sub"     # Magic 2 (zaehlt ab 1)
+main = "/Preview_02_main"
+
+[events]
+types = ["people", "dog_cat"]      # possible: people, vehicle, dog_cat, visitor, motion
+
+[stream]
+buffer_seconds = 6     # wait this long after wake-up or motion for an event from the list; 0 = no buffer
+follow_seconds = 4     # keep sending this long after the last event has ended; 0 = stop at once
+max_seconds = 60       # limit of one clip, the buffer included; 0 = no limit
+pause_seconds = 60     # no new stream for this long after a clip reached max_seconds; 0 = no pause
+
+[output]
+port = 8556            # address: rtsp://127.0.0.1:8556/magic2

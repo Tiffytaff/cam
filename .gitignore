@@ -234,3 +234,6 @@ auto.crt
 auto.key
 test/
 stream/samples/
+stream/cambridgestream.toml
+win/cambridge.toml
+mediamtx.generated.yml

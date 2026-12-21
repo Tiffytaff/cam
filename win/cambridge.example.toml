@@ -1,0 +1,183 @@
+# Konfiguration fuer cambridge: FTP-Clips und Hub-Livestream in einem Programm.
+# Kopieren nach cambridge.toml (die kommt nicht in Git).
+# Relative Pfade gelten ab dem Programmordner.
+#
+# Jeder [[camera]]-Eintrag ist eine Kamera in Blue Iris und hat EINE Quelle:
+# upload_type = "ftp" oder "rtsp". Darunter steht der Block der gewaehlten Quelle
+# ([camera.ftp] oder [camera.rtsp]), der andere ist auskommentiert und wird ignoriert.
+# Der name ist eindeutig (nur Buchstaben, Ziffern, - und _) und bestimmt alles andere:
+#   Adresse fuer Blue Iris:  rtsp://<IP>:<rtsp_port>/<name>
+#   Schwarzbild:             black_<name>.mp4, wird bei jedem Start neu erzeugt
+# Soll dieselbe Kamera per FTP und per Stream laufen, wird sie zweimal eingetragen
+# (zwei Namen = zwei Kameras in Blue Iris).
+# Alle Zeiten stehen je Kamera im Block [camera.rtsp], 0 schaltet die jeweilige Funktion aus.
+
+[global]
+log = "cambridge.log"          # alle Meldungen, hoechstens 5 Dateien zu je 5 MB
+keep_days = 14                 # aeltere Dateien in upload_dir werden geloescht (0 = nie)
+ffmpeg = "ffmpeg/bin/ffmpeg.exe"   # ffprobe.exe wird im selben Ordner gesucht
+rtsp_listen = "127.0.0.1"      # "0.0.0.0" = auch andere PCs im Netz duerfen sich verbinden (kein Kennwort!)
+rtsp_port = 8554               # Port der Adressen fuer Blue Iris
+mediamtx_exe = "mediamtx/mediamtx.exe"   # wird gestartet, falls noch nicht laufend
+
+[ftp]                          # der FTP-Server (laeuft nur, wenn eine Kamera upload_type = "ftp" hat)
+port = 2121
+passive_ports = "50000-50010"
+upload_dir = "ftp_upload"
+
+[black]
+noise = 3                      # Rauschen im Schwarzbild (0 = aus). 2 war fuer Blue Iris zu wenig, ab 4 viele Daten
+audio = true                   # Ton mitsenden (AAC 16000 Hz Mono, Schwarz = Stille)
+test_tone = false              # true = Pfeifton im Schwarzbild, nur zum Testen des Tonwegs
+
+# Je Kamera:
+#   name          = eindeutig, Teil der Adresse und des Namens der Schwarzdatei
+#   enabled       = false schaltet den ganzen Eintrag aus
+#   width/height/fps/codec = muessen zu den Aufnahmen passen
+#   black_seconds = Laenge der Schwarz-Datei (verzoegert den Clip nicht)
+#   upload_type   = "ftp" oder "rtsp"
+#
+# [camera.ftp]   Clips, die die Kamera per FTP hochlaedt
+#   match         = Anfang des Dateinamens, den die Kamera hochlaedt
+#   gap_seconds   = Schwarz zwischen zwei Clips
+#   transcode     = true: Clips beim Senden in 'codec' und Groesse umwandeln (sonst unveraendert)
+#
+# [camera.rtsp]  Livestream vom Hub bei einem Ereignis (Magic-Kameras am Hub)
+#   ip, user      = Hub (oder Kamera)
+#   password_env  = NAME der Umgebungsvariablen mit dem Kennwort, nie das Kennwort selbst
+#   channel       = Kanal am Hub (Magic 1 = 0, Magic 2 = 1)
+#   path, port    = Pfad und Port des Streams am Hub
+#   types         = Ereignisse, die den Stream ausloesen (people, dog_cat, vehicle, motion, ...)
+#   buffer_seconds = so lange wird auf ein Ereignis aus 'types' gewartet, sonst wird der Puffer verworfen
+#   follow_seconds = Nachlauf nach dem Ende des letzten Ereignisses
+#   max_seconds   = hoechste Laenge eines Clips (0 = unbegrenzt)
+#   pause_seconds = Pause nach einem Clip, der max_seconds erreicht hat
+
+
+# ======================================================================== Magic 1
+[[camera]]
+name = "magic1"
+enabled = true
+upload_type = "ftp"
+width = 1920
+height = 1080
+fps = 15
+codec = "h264"
+black_seconds = 30
+
+# ---- ftp ----
+[camera.ftp]
+match = "Magic 1_"
+gap_seconds = 2
+#transcode = true
+
+# ---- rtsp (ungetestet: channel und path geraten) ----
+#[camera.rtsp]
+#ip = "192.168.178.97"
+#user = "admin"
+#password_env = "REOLINK_CAM_PWD"
+#channel = 0
+#path = "/Preview_01_main"
+#port = 554
+#types = ["people", "dog_cat"]
+#buffer_seconds = 6
+#follow_seconds = 4
+#max_seconds = 60
+#pause_seconds = 60
+
+
+# ======================================================================== Magic 2, FTP
+[[camera]]
+name = "magic2"
+enabled = true
+upload_type = "ftp"
+width = 1920
+height = 1080
+fps = 15
+codec = "h264"
+black_seconds = 30
+
+# ---- ftp ----
+[camera.ftp]
+match = "Magic 2_"
+gap_seconds = 2
+#transcode = true
+
+# ---- rtsp ----
+#[camera.rtsp]
+#ip = "192.168.178.97"
+#user = "admin"
+#password_env = "REOLINK_CAM_PWD"
+#channel = 1
+#path = "/Preview_02_main"
+#port = 554
+#types = ["people", "dog_cat"]
+#buffer_seconds = 6
+#follow_seconds = 4
+#max_seconds = 60
+#pause_seconds = 60
+
+
+# ======================================================================== Magic 2, Stream
+# eigene Kamera in Blue Iris (Adresse .../magic2_rtsp), eigenes Schwarzbild
+[[camera]]
+name = "magic2_rtsp"
+enabled = false
+upload_type = "rtsp"
+width = 1920
+height = 1080
+fps = 15
+codec = "h264"
+black_seconds = 30
+
+# ---- ftp ----
+#[camera.ftp]
+#match = "Magic 2_"
+#gap_seconds = 2
+#transcode = true
+
+# ---- rtsp ----
+[camera.rtsp]
+ip = "192.168.178.97"
+user = "admin"
+password_env = "REOLINK_CAM_PWD"
+channel = 1
+path = "/Preview_02_main"
+port = 554
+types = ["people", "dog_cat"]
+buffer_seconds = 6
+follow_seconds = 4
+max_seconds = 60
+pause_seconds = 60
+
+
+# ======================================================================== Klingel
+[[camera]]
+name = "klingel"
+enabled = true
+upload_type = "ftp"
+width = 2048
+height = 2048
+fps = 15
+codec = "h264"                 # Blue Iris zeigte H.265 nicht an
+black_seconds = 30
+
+# ---- ftp ----
+[camera.ftp]
+match = "Klingel_"
+gap_seconds = 2
+transcode = true               # die Klingel liefert H.265
+
+# ---- rtsp (ungetestet, die Klingel haengt nicht am Hub) ----
+#[camera.rtsp]
+#ip = ""
+#user = "admin"
+#password_env = "REOLINK_CAM_PWD"
+#channel = 0
+#path = ""
+#port = 554
+#types = ["visitor"]
+#buffer_seconds = 6
+#follow_seconds = 4
+#max_seconds = 60
+#pause_seconds = 60
