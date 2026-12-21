@@ -24,6 +24,10 @@ mediamtx_exe = "mediamtx/mediamtx.exe"   # wird gestartet, falls noch nicht lauf
 port = 2121
 passive_ports = "50000-50010"
 upload_dir = "ftp_upload"
+# Login: Standard user = "anonymous" (ohne Kennwort). Fuer Kameras, die nicht anonym hochladen:
+# ein anderer user mit password_env (NAME einer Umgebungsvariablen, das Kennwort steht nie hier).
+# user = "cam"
+# password_env = "CAM_FTP_PWD"
 
 # Optional: weitere MediaMTX-Parameter (https://mediamtx.org). Jeder Eintrag ersetzt unseren
 # Standardwert gleichen Namens in mediamtx.generated.yml; die Kamera-Pfade macht cambridge.

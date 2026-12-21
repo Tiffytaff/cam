@@ -141,8 +141,17 @@ def load_config(path):
             camera["hub_path"], camera["hub_port"] = block["path"], block.get("port", 554)
             camera["types"] = set(block.get("types", DEFAULT_TYPES))
             camera["times"] = {key: block.get(key, value) for key, value in STREAM_DEFAULTS.items()}
+    ftp = config.setdefault("ftp", {})
+    ftp.setdefault("user", "anonymous")       # "anonymous" = no login (default)
+    if ftp["user"] != "anonymous":
+        if not ftp.get("password_env"):
+            sys.exit("[ftp]: 'user' needs 'password_env' (the NAME of an environment variable)")
+        ftp["password"] = os.environ.get(ftp["password_env"], "")
+        if not ftp["password"]:
+            sys.exit(f"[ftp]: the environment variable {ftp['password_env']} is empty "
+                     "or not set (after 'setx' open a new window or log in again)")
     HideSecrets.secrets = tuple(
-        secret for c in config["camera"] if c.get("password")
+        secret for c in [*config["camera"], ftp] if c.get("password")
         for secret in (c["password"], quote(c["password"], safe="")))
     return config
 
@@ -455,11 +464,15 @@ def create_ftp_server(ftp, upload_dir, cameras, deliver):
             Path(file).unlink(missing_ok=True)
 
     authorizer = DummyAuthorizer()
-    # Anonymous may only upload: e = change folder, l = list, m = create folder, w = store
+    # Only uploading: e = change folder, l = list, m = create folder, w = store
     # (no download, delete or rename). pyftpdlib warns about "w", which is intended here.
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
-        authorizer.add_anonymous(str(upload_dir), perm="elmw")
+        if ftp["user"] == "anonymous":
+            authorizer.add_anonymous(str(upload_dir), perm="elmw")
+        else:
+            authorizer.add_user(ftp["user"], ftp["password"], str(upload_dir), perm="elmw")
+    log(f"FTP login: {ftp['user']}")
 
     first, last = ftp.get("passive_ports", "50000-50010").split("-")
     UploadHandler.authorizer = authorizer
