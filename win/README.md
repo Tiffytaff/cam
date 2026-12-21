@@ -17,6 +17,6 @@ Quellen je Kamera: `ftp = true` (Clips vom FTP-Server) und/oder `stream = true`
 ## Starten
 
 `start.bat`: Symbol neben der Uhr (Klick = Konsole zeigen/verstecken, Rechtsklick = Log, Ordner, Quit).
-Mit Konsole: `.venv\Scripts\python.exe cambridge.py`. Meldungen stehen im Log (`[global] log`).
+Mit Konsole: `.venv\Scripts\python.exe cambridge.py --terminal`. Weitere Parameter: `--config <Datei>` (Standard `cambridge.toml` im Skriptordner) und `--data <Ordner>` (ftp_upload, Schwarzdateien, erzeugte MediaMTX-Config und Log; Standard: Skriptordner). Meldungen stehen im Log (`[global] log`).
 
 Die Einstellungen sind in `cambridge.example.toml` erklärt, Änderungen wirken nach einem Neustart.

@@ -25,6 +25,14 @@ port = 2121
 passive_ports = "50000-50010"
 upload_dir = "ftp_upload"
 
+# Optional: weitere MediaMTX-Parameter (https://mediamtx.org). Jeder Eintrag ersetzt unseren
+# Standardwert gleichen Namens in mediamtx.generated.yml; die Kamera-Pfade macht cambridge.
+# Standard: logLevel "info", writeQueueSize 4096, rtspTransports ["tcp"], rtspAddress aus
+# rtsp_listen/rtsp_port. Auch Umgebungsvariablen MTX_<NAME> (z. B. MTX_LOGLEVEL) wirken.
+# [mediamtx]
+# logLevel = "debug"
+# writeQueueSize = 8192
+
 [black]
 noise = 3                      # Rauschen im Schwarzbild (0 = aus). 2 war fuer Blue Iris zu wenig, ab 4 viele Daten
 audio = true                   # Ton mitsenden (AAC 16000 Hz Mono, Schwarz = Stille)
