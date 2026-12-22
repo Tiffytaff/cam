@@ -1,46 +1,46 @@
-# cambridge unter Windows
+# cambridge on Windows
 
-FTP-Version und Stream-Version in einem Programm. Jede Kamera bekommt in Blue Iris eine
-RTSP-Adresse (`rtsp://<IP>:8554/<name>`), ohne Ereignis ein Schwarzbild.
-Quelle je Kamera: `upload_type = "ftp"` (Clips vom FTP-Server) oder `"rtsp"`
-(Livestream vom Home Hub bei Ereignis). Es sendet immer nur ein Clip je Kamera.
+FTP version and stream version in one program. Each camera gets an RTSP address in Blue Iris
+(`rtsp://<IP>:8554/<name>`), a black picture when there is no event.
+Source per camera: `upload_type = "ftp"` (clips from the FTP server) or `"rtsp"`
+(live stream from the Home Hub on an event). Only one clip per camera is sent at a time.
 
-## Installieren
+## Installation
 
-1. Python von python.org installieren (Haken bei „Add python.exe to PATH“).
-2. `cambridge-win-<Version>.zip` herunterladen und entpacken, z. B. nach `C:\Progs`
-   (ergibt `C:\Progs\cambridge`).
-3. Im Ordner `setup.bat` doppelklicken. Es legt `.venv` an, lädt ffmpeg und MediaMTX
-   herunter (feste Versionen, Prüfsumme wird kontrolliert) und legt `cambridge.toml` an.
-   Ohne Internet: `ffmpeg\bin\ffmpeg.exe` (mit `ffprobe.exe`) und `mediamtx\mediamtx.exe`
-   selbst hineinlegen, vorhandene Dateien werden nicht ersetzt.
-4. `cambridge.toml` anpassen. Kennwörter stehen nicht darin, nur der Name der
-   Umgebungsvariablen (`password_env`). Setzen: `setx REOLINK_CAM_PWD "..."`,
-   danach ein neues Fenster öffnen oder neu anmelden.
+1. Install Python from python.org (tick "Add python.exe to PATH").
+2. Download `cambridge-win-<version>.zip` and unpack it, e.g. to `C:\Progs`
+   (gives `C:\Progs\cambridge`).
+3. Double-click `setup.bat` in the folder. It creates `.venv`, downloads ffmpeg and
+   MediaMTX (fixed versions, checksum verified) and creates `cambridge.toml`.
+   Without internet: put `ffmpeg\bin\ffmpeg.exe` (with `ffprobe.exe`) and
+   `mediamtx\mediamtx.exe` there yourself; existing files are not replaced.
+4. Adjust `cambridge.toml`. Passwords are not in it, only the name of the environment
+   variable (`password_env`). Set it with `setx REOLINK_CAM_PWD "..."`, then open a new
+   window or sign in again.
 
-## Aktualisieren
+## Update
 
-cambridge beenden (Symbol neben der Uhr, Quit), das neue Zip in denselben Ordner entpacken
-und Dateien ersetzen lassen, dann `setup.bat`. `cambridge.toml`, `.venv`, `ffmpeg`,
-`mediamtx` und die Daten bleiben, sie sind nicht im Zip.
+Quit cambridge (icon next to the clock, Quit), unpack the new zip into the same folder and
+let it replace the files, then run `setup.bat`. `cambridge.toml`, `.venv`, `ffmpeg`,
+`mediamtx` and the data stay; they are not in the zip.
 
-## Starten
+## Starting
 
-`start.bat`: Symbol neben der Uhr (Klick = Konsole zeigen/verstecken, Rechtsklick = Log,
-Ordner, Quit). Einstellungen und Daten liegen im Ordner von `start.bat`.
+`start.bat`: icon next to the clock (click = show/hide console, right-click = log, folder,
+Quit). Settings and data are in the folder of `start.bat`.
 
-Mit Konsole: `.venv\Scripts\python.exe cambridge.py --terminal`. Parameter:
-- `--terminal`: Konsole bleibt sichtbar, kein Symbol
-- `--config <Datei>`: Einstellungen (Standard: `cambridge.toml` neben `cambridge.py`)
-- `--data <Ordner>`: ftp_upload, Schwarzdateien, erzeugte MediaMTX-Config, Log; relative Pfade
-  der Einstellungen gelten ab hier (Standard: Ordner von `cambridge.py`)
+With a console: `.venv\Scripts\python.exe cambridge.py --terminal`. Parameters:
+- `--terminal`: the console stays visible, no icon
+- `--config <file>`: settings (default: `cambridge.toml` next to `cambridge.py`)
+- `--data <folder>`: ftp_upload, black files, generated MediaMTX config, log; relative paths
+  in the settings count from here (default: folder of `cambridge.py`)
 
-Die Einstellungen sind in `cambridge.example.toml` erklärt, Änderungen wirken nach einem Neustart.
+The settings are explained in `cambridge.example.toml`; changes take effect after a restart.
 
-## Im Repository
+## In the repository
 
-Das Programm liegt in `..\cambridge`, hier nur das, was Windows braucht. `setup.bat` und
-`start.bat` laufen auch hier: sie nehmen das Programm aus `..\cambridge` und eine
-vorhandene `..\.venv`.
+The program is in `..\cambridge`, here is only what Windows needs. `setup.bat` and
+`start.bat` also work here: they take the program from `..\cambridge` and an existing
+`..\.venv`.
 
-Das Zip für Nutzer entsteht beim Release, siehe „Release“ in der README der Wurzel.
+The zip for users is built at a release, see "Release" in the README of the root folder.

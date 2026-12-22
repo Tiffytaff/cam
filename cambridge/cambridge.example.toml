@@ -1,69 +1,69 @@
-# Konfiguration fuer cambridge: FTP-Clips und Hub-Livestream in einem Programm.
-# Kopieren nach cambridge.toml (die kommt nicht in Git).
-# Relative Pfade gelten ab dem Datenordner (--data, Standard: Ordner von cambridge.py).
+# Configuration for cambridge: FTP clips and hub live stream in one program.
+# Copy to cambridge.toml (that one is not in Git).
+# Relative paths count from the data folder (--data, default: folder of cambridge.py).
 #
-# Jeder [[camera]]-Eintrag ist eine Kamera in Blue Iris und hat EINE Quelle:
-# upload_type = "ftp" oder "rtsp". Darunter steht der Block der gewaehlten Quelle
-# ([camera.ftp] oder [camera.rtsp]), der andere ist auskommentiert und wird ignoriert.
-# Der name ist eindeutig (nur Buchstaben, Ziffern, - und _) und bestimmt alles andere:
-#   Adresse fuer Blue Iris:  rtsp://<IP>:<rtsp_port>/<name>
-#   Schwarzbild:             black_<name>.mp4, wird bei jedem Start neu erzeugt
-# Soll dieselbe Kamera per FTP und per Stream laufen, wird sie zweimal eingetragen
-# (zwei Namen = zwei Kameras in Blue Iris).
-# Alle Zeiten stehen je Kamera im Block [camera.rtsp], 0 schaltet die jeweilige Funktion aus.
+# Each [[camera]] entry is one camera in Blue Iris and has ONE source:
+# upload_type = "ftp" or "rtsp". Below it is the block of the chosen source
+# ([camera.ftp] or [camera.rtsp]); the other one is commented out and ignored.
+# The name is unique (only letters, digits, - and _) and determines everything else:
+#   address for Blue Iris:  rtsp://<IP>:<rtsp_port>/<name>
+#   black picture:          black_<name>.mp4, created anew at every start
+# To use the same camera via FTP and via stream, enter it twice
+# (two names = two cameras in Blue Iris).
+# All times are per camera in the [camera.rtsp] block; 0 switches the function off.
 
 [global]
-log = "cambridge.log"          # alle Meldungen, hoechstens 5 Dateien zu je 5 MB
-keep_days = 14                 # aeltere Dateien in upload_dir werden geloescht (0 = nie)
-ffmpeg = "ffmpeg/bin/ffmpeg.exe"   # ffprobe im selben Ordner; nur "ffmpeg" = im Suchpfad (PATH)
-rtsp_listen = "127.0.0.1"      # "0.0.0.0" = auch andere PCs im Netz duerfen sich verbinden (kein Kennwort!)
-rtsp_port = 8554               # Port der Adressen fuer Blue Iris
-mediamtx_exe = "mediamtx/mediamtx.exe"   # wird gestartet, falls noch nicht laufend; nur "mediamtx" = im PATH
+log = "cambridge.log"          # all messages, at most 5 files of 5 MB each
+keep_days = 14                 # older files in upload_dir are deleted (0 = never)
+ffmpeg = "ffmpeg/bin/ffmpeg.exe"   # ffprobe in the same folder; just "ffmpeg" = in the search path (PATH)
+rtsp_listen = "127.0.0.1"      # "0.0.0.0" = other PCs on the network may connect too (no password!)
+rtsp_port = 8554               # port of the addresses for Blue Iris
+mediamtx_exe = "mediamtx/mediamtx.exe"   # started unless already running; just "mediamtx" = in PATH
 
-[ftp]                          # der FTP-Server (laeuft nur, wenn eine Kamera upload_type = "ftp" hat)
+[ftp]                          # the FTP server (runs only if a camera has upload_type = "ftp")
 port = 2121
 passive_ports = "50000-50010"
 upload_dir = "ftp_upload"
-# Login: Standard user = "anonymous" (ohne Kennwort). Fuer Kameras, die nicht anonym hochladen:
-# ein anderer user mit password_env (NAME einer Umgebungsvariablen, das Kennwort steht nie hier).
+# Login: default user = "anonymous" (no password). For cameras that do not upload anonymously:
+# another user with password_env (NAME of an environment variable, the password is never here).
 # user = "cam"
 # password_env = "CAM_FTP_PWD"
 
-# Optional: weitere MediaMTX-Parameter (https://mediamtx.org). Jeder Eintrag ersetzt unseren
-# Standardwert gleichen Namens in mediamtx.generated.yml; die Kamera-Pfade macht cambridge.
-# Standard: logLevel "info", writeQueueSize 4096, rtspTransports ["tcp"], rtspAddress aus
-# rtsp_listen/rtsp_port. Auch Umgebungsvariablen MTX_<NAME> (z. B. MTX_LOGLEVEL) wirken.
+# Optional: further MediaMTX parameters (https://mediamtx.org). Each entry replaces our
+# default of the same name in mediamtx.generated.yml; cambridge makes the camera paths.
+# Defaults: logLevel "info", writeQueueSize 4096, rtspTransports ["tcp"], rtspAddress from
+# rtsp_listen/rtsp_port. Environment variables MTX_<NAME> (e.g. MTX_LOGLEVEL) work as well.
 # [mediamtx]
 # logLevel = "debug"
 # writeQueueSize = 8192
 
 [black]
-noise = 3                      # Rauschen im Schwarzbild (0 = aus). 2 war fuer Blue Iris zu wenig, ab 4 viele Daten
-audio = true                   # Ton mitsenden (AAC 16000 Hz Mono, Schwarz = Stille)
-test_tone = false              # true = Pfeifton im Schwarzbild, nur zum Testen des Tonwegs
+noise = 3                      # noise in the black picture (0 = off). 2 was too little for Blue Iris, 4 and up gives a lot of data
+audio = true                   # send sound (AAC 16000 Hz mono, black = silence)
+test_tone = false              # true = beep in the black picture, only to test the sound path
 
-# Je Kamera:
-#   name          = eindeutig, Teil der Adresse und des Namens der Schwarzdatei
-#   enabled       = false schaltet den ganzen Eintrag aus
-#   width/height/fps/codec = muessen zu den Aufnahmen passen
-#   black_seconds = Laenge der Schwarz-Datei (verzoegert den Clip nicht)
-#   upload_type   = "ftp" oder "rtsp"
+# Per camera:
+#   name          = unique, part of the address and of the black file's name
+#   enabled       = false switches off the whole entry
+#   width/height/fps/codec = must match the recordings
+#   black_seconds = length of the black file (does not delay the clip)
+#   upload_type   = "ftp" or "rtsp"
 #
-# [camera.ftp]   Clips, die die Kamera per FTP hochlaedt
-#   match         = Anfang des Dateinamens, den die Kamera hochlaedt
-#   gap_seconds   = Schwarz zwischen zwei Clips
-#   transcode     = true: Clips beim Senden in 'codec' und Groesse umwandeln (sonst unveraendert)
+# [camera.ftp]   clips the camera uploads via FTP
+#   match         = start of the file name the camera uploads
+#   gap_seconds   = black between two clips
+#   transcode     = true: convert clips to 'codec' and size while sending (otherwise unchanged)
 #
-# [camera.rtsp]  Livestream vom Hub bei einem Ereignis (Magic-Kameras am Hub)
-#   ip, user      = Hub (oder Kamera)
-#   password_env  = NAME der Umgebungsvariablen mit dem Kennwort, nie das Kennwort selbst
-#   channel       = Kanal am Hub (Magic 1 = 0, Magic 2 = 1)
-#   path, port    = Pfad und Port des Streams am Hub
-#   types         = Ereignisse, die den Stream ausloesen (people, dog_cat, vehicle, motion, ...)
-#   buffer_seconds = so lange wird auf ein Ereignis aus 'types' gewartet, sonst wird der Puffer verworfen
-#   follow_seconds = Nachlauf nach dem Ende des letzten Ereignisses
-#   max_seconds   = hoechste Laenge eines Clips (0 = unbegrenzt)
-#   pause_seconds = Pause nach einem Clip, der max_seconds erreicht hat
+# [camera.rtsp]  live stream from the hub on an event (Magic cameras on the hub)
+#   ip, user      = hub (or camera)
+#   password_env  = NAME of the environment variable with the password, never the password itself
+#   channel       = channel on the hub (Magic 1 = 0, Magic 2 = 1)
+#   path, port    = path and port of the stream on the hub
+#   types         = events that start the stream (people, dog_cat, vehicle, motion, ...)
+#   buffer_seconds = how long to wait for an event from 'types', otherwise the buffer is dropped
+#   follow_seconds = run-on after the end of the last event
+#   max_seconds   = maximum length of a clip (0 = unlimited)
+#   pause_seconds = pause after a clip that reached max_seconds
 
 
 # ======================================================================== Magic 1
@@ -83,7 +83,7 @@ match = "Magic 1_"
 gap_seconds = 2
 #transcode = true
 
-# ---- rtsp (ungetestet: channel und path geraten) ----
+# ---- rtsp (untested: channel and path guessed) ----
 #[camera.rtsp]
 #ip = "192.168.178.97"
 #user = "admin"
@@ -130,8 +130,8 @@ gap_seconds = 2
 #pause_seconds = 60
 
 
-# ======================================================================== Magic 2, Stream
-# eigene Kamera in Blue Iris (Adresse .../magic2_rtsp), eigenes Schwarzbild
+# ======================================================================== Magic 2, stream
+# own camera in Blue Iris (address .../magic2_rtsp), own black picture
 [[camera]]
 name = "magic2_rtsp"
 enabled = false
@@ -163,7 +163,7 @@ max_seconds = 60
 pause_seconds = 60
 
 
-# ======================================================================== Klingel
+# ======================================================================== Doorbell ("Klingel" in the app)
 [[camera]]
 name = "klingel"
 enabled = true
@@ -171,16 +171,16 @@ upload_type = "ftp"
 width = 2048
 height = 2048
 fps = 15
-codec = "h264"                 # Blue Iris zeigte H.265 nicht an
+codec = "h264"                 # Blue Iris did not show H.265
 black_seconds = 30
 
 # ---- ftp ----
 [camera.ftp]
-match = "Klingel_"
+match = "Klingel_"             # file names start with the camera's name from the app
 gap_seconds = 2
-transcode = true               # die Klingel liefert H.265
+transcode = true               # the doorbell delivers H.265
 
-# ---- rtsp (ungetestet, die Klingel haengt nicht am Hub) ----
+# ---- rtsp (untested, the doorbell is not on the hub) ----
 #[camera.rtsp]
 #ip = ""
 #user = "admin"
