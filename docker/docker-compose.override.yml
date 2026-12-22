@@ -1,9 +1,0 @@
-# Development only (not in the release zip): Compose reads this file automatically next to
-# docker-compose.yml and builds the image from the local code instead of loading it.
-#   docker compose up -d --build
-services:
-  cambridge:
-    image: cambridge
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile

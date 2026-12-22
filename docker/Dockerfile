@@ -1,14 +1,11 @@
 # cambridge in one container: the program, ffmpeg (Debian) and MediaMTX (official image).
-# Build from the repository root:  docker build -f docker/Dockerfile -t cambridge .
-# or in docker/ (with docker-compose.override.yml):  docker compose up -d --build
-# Releases: built by .github/workflows/release.yml as ghcr.io/tiffytaff/cambridge
+# Build from the repository root (or the unpacked docker zip):
+#   docker build -f docker/Dockerfile -t cambridge .
+# or in docker/:  docker compose up -d --build
 
 FROM bluenviron/mediamtx:1.22.1 AS mediamtx
 
 FROM python:3.15-slim
-# links the image on ghcr.io to the repository (shown under "Packages")
-LABEL org.opencontainers.image.source="https://github.com/Tiffytaff/cam" \
-      org.opencontainers.image.description="cambridge: Reolink battery cameras as RTSP cameras for Blue Iris"
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ffmpeg tzdata \
  && rm -rf /var/lib/apt/lists/*

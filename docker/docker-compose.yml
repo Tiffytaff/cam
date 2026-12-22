@@ -1,10 +1,12 @@
-# Start:  docker compose up -d      Log:  docker compose logs -f
+# Start:  docker compose up -d --build      Log:  docker compose logs -f
 # Values come from .env (copy of .env.example). Environment variables of the system take
-# precedence over .env. In the repository, docker-compose.override.yml builds the image
-# from the local code instead (docker compose up -d --build).
+# precedence over .env.
 services:
   cambridge:
-    image: ghcr.io/tiffytaff/cambridge:latest   # the release zip names its version here
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: cambridge
     restart: unless-stopped
     init: true                      # reaps ended ffmpeg processes, passes on docker stop
     stop_grace_period: 30s          # time to log out of the hubs

@@ -3,8 +3,7 @@
 Ein Container: das Programm, ffmpeg (aus Debian) und MediaMTX (aus dem offiziellen Image
 `bluenviron/mediamtx`). cambridge startet MediaMTX selbst und schreibt vorher dessen Config
 und die Schwarzbilder. Ohne Symbol neben der Uhr, alle Meldungen in `docker compose logs`.
-Das fertige Image liegt auf `ghcr.io/tiffytaff/cambridge` (für PCs und arm64, z. B.
-Raspberry Pi oder NAS).
+Das Image wird auf dem eigenen System gebaut, damit auch für arm64 (Raspberry Pi, NAS).
 
 | Im Container | Inhalt |
 |---|---|
@@ -13,10 +12,11 @@ Raspberry Pi oder NAS).
 
 ## Einrichten
 
-1. `cambridge-docker-<Version>.zip` unter Releases herunterladen und entpacken. Darin:
-   `docker-compose.yml`, `.env.example`, `cambridge.example.toml` und diese Anleitung.
+1. `cambridge-docker-<Version>.zip` unter Releases herunterladen und entpacken. Darin der
+   Ordner `cambridge` mit dem Programm (`cambridge/`) und diesem Ordner (`docker/`: Dockerfile,
+   `docker-compose.yml`, `.env.example`, diese Anleitung). Alles Weitere im Ordner `docker/`.
 2. Einstellungen anlegen:
-   `mkdir config && cp cambridge.example.toml config/cambridge.toml`
+   `mkdir config && cp ../cambridge/cambridge.example.toml config/cambridge.toml`
 3. In `config/cambridge.toml` für Docker ändern:
    ```toml
    ffmpeg = "ffmpeg"              # aus dem Image
@@ -32,7 +32,8 @@ Raspberry Pi oder NAS).
 
    Umgebungsvariablen des Systems haben Vorrang vor `.env`: ist `REOLINK_CAM_PWD` dort
    schon gesetzt (Windows: `setx`), kann die Zeile in `.env` leer bleiben.
-5. Starten: `docker compose up -d`, Meldungen: `docker compose logs -f`
+5. Bauen und starten: `docker compose up -d --build` (beim ersten Mal einige Minuten),
+   Meldungen: `docker compose logs -f`
 
 In Blue Iris: `rtsp://<Docker-Host>:8554/<name>`. In Hub/Kamera als FTP-Ziel:
 `<Docker-Host>`, Port 2121. Die Zeile „address for Blue Iris on another PC" im Log nennt
@@ -42,9 +43,8 @@ In Blue Iris: `rtsp://<Docker-Host>:8554/<name>`. In Hub/Kamera als FTP-Ziel:
 
 - Einstellungen ändern: Datei bearbeiten, dann `docker compose restart`
   (nach Änderungen an `.env`: `docker compose up -d`)
-- Update: das neue Zip in denselben Ordner entpacken (es nennt die neue Version in
-  `docker-compose.yml`; `config/` und `.env` bleiben), dann `docker compose pull` und
-  `docker compose up -d`
+- Update: das neue Zip über den alten Ordner entpacken (`config/` und `.env` bleiben),
+  dann `docker compose up -d --build`
 - Stoppen: `docker compose down`. cambridge meldet sich dabei sauber vom Hub ab (SIGTERM).
 - Daten ansehen: `docker compose exec cambridge ls -l /data`
 
@@ -59,8 +59,6 @@ Wer andere Ports will, ändert sie in der Toml und in `ports` gleich.
 
 ## Im Repository
 
-Im Ordner `docker/` liest Compose zusätzlich `docker-compose.override.yml` (nicht im Zip):
-damit baut `docker compose up -d --build` das Image aus dem lokalen Code. Einstellungen und
-`.env` liegen dann in `docker/config/` und `docker/.env` (nicht in Git).
-Das Image auf ghcr.io und die Zips entstehen beim Release, siehe „Release“ in der
+Gleicher Ablauf im Ordner `docker/` des Repositorys; `docker/config/` und `docker/.env`
+sind nicht in Git. Das Zip entsteht beim Release, siehe „Release“ in der
 [README der Wurzel](../README.md).
