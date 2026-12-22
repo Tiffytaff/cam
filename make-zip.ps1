@@ -21,9 +21,11 @@ $win = @(
     "win\setup.bat",
     "win\get_tools.py",
     "win\requirements.txt",
-    "win\README.md"
+    "win\README.md",
+    "LICENSE"
 )
 $docker = @(
+    "LICENSE",
     ".dockerignore",
     "cambridge\cambridge.py",
     "cambridge\requirements.txt",
