@@ -1,30 +1,52 @@
-# Release for Windows users: push a tag like v1.0 and GitHub builds
-# cambridge-win-1.0.zip with win/make-zip.ps1 and attaches it to a new release.
+# Release for Windows users: GitHub builds cambridge-win-<version>.zip with
+# win/make-zip.ps1 and attaches it to the release of tag v<version>. Two ways:
 #
-#   git tag v1.0
-#   git push origin v1.0
+#   - on the web: Releases -> Draft a new release -> new tag v1.0 on main -> Publish
+#     (the text written there stays, only the zip is added)
+#   - on the command line: git tag v1.0 && git push origin v1.0
+#     (creates the release with generated notes)
+#
+# Both events can come for the same tag: runs per tag wait for each other and the
+# zip is simply replaced, so that does no harm.
 
 name: release
 
 on:
   push:
     tags: ["v*"]
+  release:
+    types: [published]
 
 permissions:
   contents: write   # create the release and upload the zip
 
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   windows-zip:
+    if: startsWith(github.event.release.tag_name || github.ref_name, 'v')
     runs-on: windows-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
 
       - name: Build zip
         shell: pwsh
-        run: ./win/make-zip.ps1 -Version "$("$env:GITHUB_REF_NAME".TrimStart('v'))"
+        run: ./win/make-zip.ps1 -Version $env:TAG.TrimStart('v')
 
-      - name: Create release
+      - name: Attach zip to the release
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$env:GITHUB_REF_NAME" (Get-ChildItem dist/*.zip) --title "cambridge $env:GITHUB_REF_NAME" --generate-notes
+        run: |
+          $zip = (Get-ChildItem dist/*.zip).FullName
+          gh release view $env:TAG 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+              gh release upload $env:TAG $zip --clobber
+          } else {
+              gh release create $env:TAG $zip --title "cambridge $env:TAG" --generate-notes
+          }
