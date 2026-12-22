@@ -58,3 +58,22 @@ and MediaMTX (about 20 s): an FTP upload with login and a stream clip with a sim
 ffmpeg and MediaMTX are looked for in `win\ffmpeg`, `win\mediamtx` or the search path, or
 given with `CAMBRIDGE_FFMPEG` and `CAMBRIDGE_MEDIAMTX`; if they are missing, `test_bridge.py`
 is skipped. The tests use the ports 8591, 2191, 8599 and 50120-50130.
+
+## License
+
+cambridge is released under the [MIT License](LICENSE).
+
+It uses other programs that are not part of this repository or of the release zips; they
+are fetched on the user's system and keep their own licenses:
+
+| Program | License | Comes from |
+|---|---|---|
+| [FFmpeg](https://ffmpeg.org) | GPL (gyan.dev build on Windows, Debian package in Docker) | `setup.bat` (Windows), Debian package (Docker) |
+| [MediaMTX](https://github.com/bluenviron/mediamtx) | MIT | `setup.bat` (Windows), official image (Docker) |
+| [reolink-aio](https://github.com/starkillerOG/reolink_aio) | MIT | pip |
+| [pyftpdlib](https://github.com/giampaolo/pyftpdlib) | MIT | pip |
+| [pystray](https://github.com/moses-palmer/pystray) | LGPLv3 | pip (Windows only) |
+| [Pillow](https://python-pillow.org) | MIT-CMU | pip (Windows only) |
+
+This project is not affiliated with, endorsed by or connected to Reolink or Blue Iris
+(Perspective Software). Product names are used only to describe what the program works with.
