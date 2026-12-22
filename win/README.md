@@ -5,22 +5,24 @@ RTSP-Adresse (`rtsp://<IP>:8554/<name>`), ohne Ereignis ein Schwarzbild.
 Quelle je Kamera: `upload_type = "ftp"` (Clips vom FTP-Server) oder `"rtsp"`
 (Livestream vom Home Hub bei Ereignis). Es sendet immer nur ein Clip je Kamera.
 
-Das Programm selbst liegt in `..\cambridge`, hier nur das, was Windows braucht.
+## Installieren
 
-## Auf einen PC bringen
-
-1. Python installieren.
-2. `deploy.bat C:\Progs\cambridge` (Zielordner frei wählbar). Kopiert Programm und
-   Windows-Dateien in einen Ordner. Ein erneuter Aufruf aktualisiert das Programm;
-   `cambridge.toml`, `.venv`, `ffmpeg`, `mediamtx` und die Daten bleiben.
-3. In den Zielordner legen: `ffmpeg\bin\ffmpeg.exe` (mit `ffprobe.exe`), `mediamtx\mediamtx.exe`
-4. Im Zielordner `setup.bat` doppelklicken (legt `.venv` und `cambridge.toml` an).
-5. `cambridge.toml` anpassen. Kennwörter stehen nicht darin, nur der Name der
+1. Python von python.org installieren (Haken bei „Add python.exe to PATH“).
+2. `cambridge-win-<Version>.zip` herunterladen und entpacken, z. B. nach `C:\Progs`
+   (ergibt `C:\Progs\cambridge`).
+3. Im Ordner `setup.bat` doppelklicken. Es legt `.venv` an, lädt ffmpeg und MediaMTX
+   herunter (feste Versionen, Prüfsumme wird kontrolliert) und legt `cambridge.toml` an.
+   Ohne Internet: `ffmpeg\bin\ffmpeg.exe` (mit `ffprobe.exe`) und `mediamtx\mediamtx.exe`
+   selbst hineinlegen, vorhandene Dateien werden nicht ersetzt.
+4. `cambridge.toml` anpassen. Kennwörter stehen nicht darin, nur der Name der
    Umgebungsvariablen (`password_env`). Setzen: `setx REOLINK_CAM_PWD "..."`,
    danach ein neues Fenster öffnen oder neu anmelden.
 
-Im Repository geht es auch ohne Kopieren: `setup.bat` und `start.bat` hier nehmen das
-Programm aus `..\cambridge` und eine vorhandene `..\.venv`.
+## Aktualisieren
+
+cambridge beenden (Symbol neben der Uhr, Quit), das neue Zip in denselben Ordner entpacken
+und Dateien ersetzen lassen, dann `setup.bat`. `cambridge.toml`, `.venv`, `ffmpeg`,
+`mediamtx` und die Daten bleiben, sie sind nicht im Zip.
 
 ## Starten
 
@@ -34,3 +36,15 @@ Mit Konsole: `.venv\Scripts\python.exe cambridge.py --terminal`. Parameter:
   der Einstellungen gelten ab hier (Standard: Ordner von `cambridge.py`)
 
 Die Einstellungen sind in `cambridge.example.toml` erklärt, Änderungen wirken nach einem Neustart.
+
+## Im Repository
+
+Das Programm liegt in `..\cambridge`, hier nur das, was Windows braucht. `setup.bat` und
+`start.bat` laufen auch hier: sie nehmen das Programm aus `..\cambridge` und eine
+vorhandene `..\.venv`.
+
+Zip bauen: `powershell -ExecutionPolicy Bypass -File win\make-zip.ps1 -Version 1.0`
+ergibt `dist\cambridge-win-1.0.zip` (ohne `-Version`: Commit-Kennung). Es enthält
+`cambridge.py`, `tray.py`, `cambridge.example.toml`, `start.bat`, `setup.bat`,
+`get_tools.py`, `requirements.txt` und diese README. Nicht committete Änderungen daran
+meldet das Skript. Das Zip gehört als Download an ein GitHub-Release, nicht ins Repository.
