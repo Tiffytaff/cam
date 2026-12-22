@@ -1,13 +1,15 @@
-# Release for Windows users: GitHub builds cambridge-win-<version>.zip with
-# win/make-zip.ps1 and attaches it to the release of tag v<version>. Two ways:
-#
+# Release of tag v<version>: GitHub builds
+#   - the Docker image ghcr.io/tiffytaff/cambridge:<version> (and :latest), amd64 and arm64
+#   - cambridge-win-<version>.zip and cambridge-docker-<version>.zip (make-zip.ps1)
+#     and attaches the zips to the release.
+# Two ways to start it:
 #   - on the web: Releases -> Draft a new release -> new tag v1.0 on main -> Publish
-#     (the text written there stays, only the zip is added)
+#     (the text written there stays, only the zips are added)
 #   - on the command line: git tag v1.0 && git push origin v1.0
 #     (creates the release with generated notes)
 #
-# Both events can come for the same tag: runs per tag wait for each other and the
-# zip is simply replaced, so that does no harm.
+# Both events can come for the same tag: runs per tag wait for each other, the image and
+# the zips are simply replaced, so that does no harm.
 
 name: release
 
@@ -18,35 +20,70 @@ on:
     types: [published]
 
 permissions:
-  contents: write   # create the release and upload the zip
+  contents: write   # create the release and upload the zips
+  packages: write   # push the image to ghcr.io
 
 concurrency:
   group: release-${{ github.event.release.tag_name || github.ref_name }}
   cancel-in-progress: false
 
+env:
+  TAG: ${{ github.event.release.tag_name || github.ref_name }}
+  IMAGE: ghcr.io/tiffytaff/cambridge
+
 jobs:
-  windows-zip:
+  docker-image:
     if: startsWith(github.event.release.tag_name || github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Version from the tag
+        run: echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-qemu-action@v4     # arm64 on the amd64 runner
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ env.VERSION }}
+            ${{ env.IMAGE }}:latest
+
+  zips:
+    if: startsWith(github.event.release.tag_name || github.ref_name, 'v')
+    needs: docker-image   # the docker zip names the image, so it must exist first
     runs-on: windows-latest
     env:
-      TAG: ${{ github.event.release.tag_name || github.ref_name }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
 
-      - name: Build zip
+      - name: Build zips
         shell: pwsh
-        run: ./win/make-zip.ps1 -Version $env:TAG.TrimStart('v')
+        run: ./make-zip.ps1 -Version $env:TAG.TrimStart('v')
 
-      - name: Attach zip to the release
+      - name: Attach zips to the release
         shell: pwsh
         run: |
-          $zip = (Get-ChildItem dist/*.zip).FullName
+          $zips = (Get-ChildItem dist/*.zip).FullName
           gh release view $env:TAG 2>$null | Out-Null
           if ($LASTEXITCODE -eq 0) {
-              gh release upload $env:TAG $zip --clobber
+              gh release upload $env:TAG $zips --clobber
           } else {
-              gh release create $env:TAG $zip --title "cambridge $env:TAG" --generate-notes
+              gh release create $env:TAG $zips --title "cambridge $env:TAG" --generate-notes
           }

@@ -15,8 +15,8 @@ vom Hub geholt. Blue Iris greift nie selbst auf Hub oder Kamera zu, die Akkus we
 | Ordner | Inhalt |
 |---|---|
 | `cambridge/` | Das Programm, einmal für alle Umgebungen: `cambridge.py`, `tray.py` (Symbol neben der Uhr, nur Windows), `cambridge.example.toml` (alle Einstellungen erklärt), `tests/` |
-| `win/` | Windows: `setup.bat`, `start.bat`, `get_tools.py`, `make-zip.ps1` (Zip für Nutzer). Anleitung in [win/README.md](win/README.md) |
-| `docker/` | Docker: `Dockerfile`, `docker-compose.yml`. Anleitung in [docker/README.md](docker/README.md) |
+| `win/` | Windows: `setup.bat`, `start.bat`, `get_tools.py`. Anleitung in [win/README.md](win/README.md) |
+| `docker/` | Docker: `Dockerfile`, `docker-compose.yml`, `docker-compose.override.yml` (lokal bauen). Anleitung in [docker/README.md](docker/README.md) |
 | `sampleclips/` | Beispielclips zum Testen, nicht in Git |
 
 Die frühere reine FTP-Version (`cam_bridge`) ist mit dem Git-Tag `ftp-version` abrufbar:
@@ -34,6 +34,23 @@ cambridge.py [--terminal] [--config DATEI] [--data ORDNER]
   relative Pfade der Einstellungen gelten ab hier. Standard: Ordner von `cambridge.py`
 
 Kennwörter stehen nie in den Einstellungen, nur der Name einer Umgebungsvariablen (`password_env`).
+
+## Release
+
+Auf GitHub unter Releases → „Draft a new release“ einen neuen Tag wie `v1.0` auf `main`
+anlegen und veröffentlichen, oder `git tag v1.0` und `git push origin v1.0`. Dann baut
+GitHub (`.github/workflows/release.yml`):
+
+- das Docker-Image `ghcr.io/tiffytaff/cambridge:1.0` und `:latest` (amd64 und arm64)
+- `cambridge-win-1.0.zip` und `cambridge-docker-1.0.zip` mit `make-zip.ps1` und hängt sie
+  ans Release. Das Docker-Zip nennt in `docker-compose.yml` genau dieses Image.
+
+Neue Images auf ghcr.io sind anfangs privat: einmal unter Packages → cambridge → Package
+settings auf öffentlich stellen.
+
+Zips lokal bauen: `powershell -ExecutionPolicy Bypass -File make-zip.ps1` ergibt beide
+in `dist\`. Version: Tag `v*` auf dem Commit, sonst die Commit-Kennung, oder `-Version 1.0`.
+Nicht committete Änderungen meldet das Skript.
 
 ## Tests
 

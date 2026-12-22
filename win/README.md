@@ -43,13 +43,4 @@ Das Programm liegt in `..\cambridge`, hier nur das, was Windows braucht. `setup.
 `start.bat` laufen auch hier: sie nehmen das Programm aus `..\cambridge` und eine
 vorhandene `..\.venv`.
 
-Release: auf `main` einen Tag setzen und pushen, z. B. `git tag v1.0` und
-`git push origin v1.0`. GitHub baut dann mit `make-zip.ps1` das Zip
-`cambridge-win-1.0.zip` und legt damit ein Release an
-(`.github/workflows/release.yml`). Es enthält `cambridge.py`, `tray.py`,
-`cambridge.example.toml`, `start.bat`, `setup.bat`, `get_tools.py`, `requirements.txt`
-und diese README. Das Zip gehört nicht ins Repository.
-
-Zip lokal bauen: `powershell -ExecutionPolicy Bypass -File win\make-zip.ps1` ergibt
-`dist\cambridge-win-<Version>.zip`. Version: Tag `v*` auf dem Commit, sonst die
-Commit-Kennung, oder `-Version 1.0`. Nicht committete Änderungen meldet das Skript.
+Das Zip für Nutzer entsteht beim Release, siehe „Release“ in der README der Wurzel.
