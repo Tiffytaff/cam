@@ -28,11 +28,11 @@ def global_toml():
 ffmpeg = "{ffmpeg}"
 mediamtx_exe = "{mediamtx}"
 rtsp_port = {RTSP_PORT}
+rtsp_listen = "0.0.0.0"
 keep_days = 0
 [ftp]
 port = {FTP_PORT}
 passive_ports = "50120-50130"
-masquerade_address = "127.0.0.1"
 upload_dir = "up"
 [black]
 noise = 0
@@ -84,9 +84,13 @@ class FtpPath(BridgeTest):
         text = global_toml().replace("[ftp]", '[ftp]\nuser = "cam"\npassword_env = "CAMBRIDGE_TEST_FTP"')
         with mock.patch.dict(os.environ, {"CAMBRIDGE_TEST_FTP": "secret"}):
             config = cambridge.load_config(self.write_config(text + camera_toml(block=FTP_BLOCK)))
+        host = mock.patch.dict(os.environ, {cambridge.HOST_ADDRESS_ENV: "127.0.0.1"})
+        host.start()
+        self.addCleanup(host.stop)
         self.start_bridge(config)
         self.expect("FTP login: cam", 1)
-        self.expect("FTP passive mode answers with 127.0.0.1", 1)
+        self.expect("FTP passive mode answers with 127.0.0.1 (CAMBRIDGE_HOST_ADDRESS)", 1)
+        self.expect(f"address for Blue Iris on another PC: rtsp://127.0.0.1:{RTSP_PORT}/cam", 1)
         clip = self.folder / "Cam_00_test.mp4"
         make_clip(clip)
 
@@ -106,6 +110,7 @@ class FtpPath(BridgeTest):
             ftp.storbinary("STOR Other_00_test.mp4", file)
 
         self.expect("cam: received Cam_00_test.mp4", 10)
+        self.expect("data connection PASV", 1)          # ftplib uses PASV with IPv4
         self.expect("ignored Other_00_test.mp4 (no camera matches this name)", 10)
         self.expect("cam: sending Cam_00_test.mp4", 10)
         self.expect("cam: done - black again", 20)

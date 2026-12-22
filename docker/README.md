@@ -21,24 +21,25 @@ Im Ordner `docker/` des Repositorys:
    mediamtx_exe = "mediamtx"      # aus dem Image
    rtsp_listen = "0.0.0.0"        # sonst ist der Port von außen nicht erreichbar
    ```
-   und unter `[ftp]` die IP des Docker-Hosts, die die Kameras erreichen:
-   `masquerade_address = "192.168.178.10"`. Sonst nennt der FTP-Server im passiven Modus
-   die interne Docker-Adresse und die Uploads hängen.
-3. Kennwörter in `docker/.env` (nicht in Git), Namen wie in `password_env`:
-   ```
-   REOLINK_CAM_PWD=...
-   ```
-   Für einen FTP-Login (`[ftp] user`) die Variable zusätzlich in `docker-compose.yml`
-   unter `environment` freischalten.
+3. Umgebung anlegen: `cp .env.example .env` (nicht in Git) und eintragen:
+   - `CAMBRIDGE_HOST_ADDRESS`: die IP des Docker-Hosts, die die Kameras erreichen. Kameras
+     laden im passiven FTP-Modus (PASV) hoch, dabei nennt der Server diese Adresse für die
+     Daten; ohne sie wäre es die interne Docker-Adresse und die Uploads hängen.
+   - die Kennwörter, je Name aus `password_env` eine Zeile (z. B. `REOLINK_CAM_PWD=...`).
+     Ein neuer Name muss auch in `docker-compose.yml` unter `environment` stehen.
+
+   Umgebungsvariablen des Systems haben Vorrang vor `.env`: ist `REOLINK_CAM_PWD` dort
+   schon gesetzt (Windows: `setx`), kann die Zeile in `.env` leer bleiben.
 4. Starten: `docker compose up -d --build`, Meldungen: `docker compose logs -f`
 
 In Blue Iris: `rtsp://<Docker-Host>:8554/<name>`. In Hub/Kamera als FTP-Ziel:
-`<Docker-Host>`, Port 2121. Die Zeile „address for Blue Iris on another PC" im Log zeigt
-die IP im Container, nicht die des Hosts.
+`<Docker-Host>`, Port 2121. Die Zeile „address for Blue Iris on another PC" im Log nennt
+`CAMBRIDGE_HOST_ADDRESS`.
 
 ## Betrieb
 
 - Einstellungen ändern: Datei bearbeiten, dann `docker compose restart`
+  (nach Änderungen an `.env`: `docker compose up -d`)
 - Update: Repository aktualisieren, dann `docker compose up -d --build`
 - Stoppen: `docker compose down`. cambridge meldet sich dabei sauber vom Hub ab (SIGTERM).
 - Daten ansehen: `docker compose exec cambridge ls -l /data`
@@ -46,9 +47,8 @@ die IP im Container, nicht die des Hosts.
 ## Netzwerk
 
 Standard ist die Port-Zuordnung (8554, 2121, 50000-50010). Unter Linux geht auch das
-Host-Netz: in `docker-compose.yml` `network_mode: host` einschalten und `ports` entfernen;
-dann braucht es kein `masquerade_address`. Mit Docker Desktop (Windows, Mac) ab Version 4.34
-als Option (Settings → Resources → Network → „Enable host networking“, Anmeldung bei Docker
-nötig), ungetestet; der Verkehr läuft dort weiter über Docker Desktop, `masquerade_address`
-ist vermutlich trotzdem nötig.
+Host-Netz: in `docker-compose.yml` `network_mode: host` einschalten und `ports` entfernen.
+`CAMBRIDGE_HOST_ADDRESS` schadet dann nicht (es ist dieselbe Adresse). Mit Docker Desktop
+(Windows, Mac) ab Version 4.34 als Option (Settings → Resources → Network → „Enable host
+networking“, Anmeldung bei Docker nötig), ungetestet.
 Wer andere Ports will, ändert sie in der Toml und in `ports` gleich.

@@ -24,8 +24,6 @@ mediamtx_exe = "mediamtx/mediamtx.exe"   # wird gestartet, falls noch nicht lauf
 port = 2121
 passive_ports = "50000-50010"
 upload_dir = "ftp_upload"
-# masquerade_address = "192.168.178.10"   # nur Docker mit Port-Zuordnung: IP des Docker-Hosts,
-#                                         # die die Kameras im passiven Modus fuer die Daten bekommen
 # Login: Standard user = "anonymous" (ohne Kennwort). Fuer Kameras, die nicht anonym hochladen:
 # ein anderer user mit password_env (NAME einer Umgebungsvariablen, das Kennwort steht nie hier).
 # user = "cam"

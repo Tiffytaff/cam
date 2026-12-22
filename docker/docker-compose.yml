@@ -1,5 +1,6 @@
 # Start:  docker compose up -d --build      Log:  docker compose logs -f
-# Passwords come from docker/.env (not in Git), e.g.:  REOLINK_CAM_PWD=...
+# Values come from docker/.env (copy of .env.example, not in Git).
+# Environment variables of the system take precedence over docker/.env.
 services:
   cambridge:
     build:
@@ -10,17 +11,20 @@ services:
     init: true                      # reaps ended ffmpeg processes, passes on docker stop
     stop_grace_period: 30s          # time to log out of the hubs
     environment:
-      TZ: Europe/Berlin
-      REOLINK_CAM_PWD: ${REOLINK_CAM_PWD:?set REOLINK_CAM_PWD in docker/.env}
-      # CAM_FTP_PWD: ${CAM_FTP_PWD}            # only with [ftp] user / password_env
+      TZ: ${TZ:-Europe/Berlin}
+      # address of this host as the cameras see it: FTP passive mode and the log
+      CAMBRIDGE_HOST_ADDRESS: ${CAMBRIDGE_HOST_ADDRESS:?set CAMBRIDGE_HOST_ADDRESS in docker/.env}
+      # passwords: the names used as password_env in cambridge.toml
+      REOLINK_CAM_PWD: ${REOLINK_CAM_PWD:?set REOLINK_CAM_PWD in docker/.env or in the system}
+      CAM_FTP_PWD: ${CAM_FTP_PWD:-}           # only with [ftp] user / password_env
     volumes:
       - ./config:/config:ro         # cambridge.toml from the system
       - cambridge-data:/data        # uploads, black files, generated MediaMTX config, log
     ports:
       - "8554:8554"                 # RTSP for Blue Iris
       - "2121:2121"                 # FTP control (cameras)
-      - "50000-50010:50000-50010"   # FTP passive data: set [ftp] masquerade_address
-    # Alternative on Linux: the host network, then no ports and no masquerade_address
+      - "50000-50010:50000-50010"   # FTP passive data
+    # Alternative on Linux: the host network, then no ports needed
     # network_mode: host
 
 volumes:

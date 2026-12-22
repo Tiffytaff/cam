@@ -45,6 +45,7 @@ FFMPEG = FFPROBE = ""             # set from the settings in prepare()
 EVENT_PUSH = 33                   # message number of motion / AI / visitor events
 SLEEP_PUSH = 145                  # message number of the online / sleep status of the cameras
 OPEN_RETRIES = 3                  # a camera stream that cannot be opened: new tries, 1 s apart
+HOST_ADDRESS_ENV = "CAMBRIDGE_HOST_ADDRESS"   # Docker: address of the host (FTP passive, log)
 RETRY_SECONDS = 30                # hub not reachable at the start: try again after this time
 
 AUDIO_RATE, AUDIO_CHANNELS = 16000, 1      # like the cameras; black files and clips must match
@@ -481,6 +482,24 @@ def create_ftp_server(ftp, upload_dir, cameras, deliver):
             log(f"received {clip.name}", camera["name"])
             deliver(camera, clip)             # returns at once, FTP is not blocked
 
+        # how the camera opens the data connection: helps with new cameras and with Docker
+        # (PASV needs the right address, EPSV uses the address of the control connection)
+        def ftp_PASV(self, line):
+            log(f"FTP {self.remote_ip}: data connection PASV (passive, address from the server)")
+            return super().ftp_PASV(line)
+
+        def ftp_EPSV(self, line):
+            log(f"FTP {self.remote_ip}: data connection EPSV (passive, address of the connection)")
+            return super().ftp_EPSV(line)
+
+        def ftp_PORT(self, line):
+            log(f"FTP {self.remote_ip}: data connection PORT (active)")
+            return super().ftp_PORT(line)
+
+        def ftp_EPRT(self, line):
+            log(f"FTP {self.remote_ip}: data connection EPRT (active)")
+            return super().ftp_EPRT(line)
+
         def on_incomplete_file_received(self, file):
             log(f"incomplete upload removed: {Path(file).name}")
             Path(file).unlink(missing_ok=True)
@@ -499,10 +518,11 @@ def create_ftp_server(ftp, upload_dir, cameras, deliver):
     first, last = ftp.get("passive_ports", "50000-50010").split("-")
     UploadHandler.authorizer = authorizer
     UploadHandler.passive_ports = range(int(first), int(last) + 1)
-    if ftp.get("masquerade_address"):
-        # address for the data connections, as the cameras see it (e.g. the Docker host)
-        UploadHandler.masquerade_address = ftp["masquerade_address"]
-        log(f"FTP passive mode answers with {ftp['masquerade_address']}")
+    host = os.environ.get(HOST_ADDRESS_ENV)
+    if host:
+        # address for the passive data connections, as the cameras see it (the Docker host)
+        UploadHandler.masquerade_address = host
+        log(f"FTP passive mode answers with {host} ({HOST_ADDRESS_ENV})")
     port = ftp.get("port", 2121)
     log(f"FTP server on port {port}, uploads go to {upload_dir}")
     return FTPServer(("0.0.0.0", port), UploadHandler)
@@ -842,7 +862,8 @@ async def run_bridge(config, quit_requested):
 
         listen = settings.get("rtsp_listen", "127.0.0.1")
         if listen in ("0.0.0.0", "::"):           # other PCs may connect: show our own address
-            host = local_address()
+            # in Docker local_address() is the container's; the host's comes from outside
+            host = os.environ.get(HOST_ADDRESS_ENV) or local_address()
             for camera in cameras:
                 log(f"address for Blue Iris on another PC: "
                     f"rtsp://{host}:{settings.get('rtsp_port', 8554)}/{camera['name']}", camera["name"])
