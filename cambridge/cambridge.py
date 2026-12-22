@@ -247,9 +247,10 @@ def local_address():
 
 
 def forward_output(stream):
-    """Own thread: write every line of MediaMTX into our log."""
-    for line in stream:
-        log(f"mtx: {line.rstrip()}")
+    """Own thread: write every line of MediaMTX into our log (until MediaMTX has ended)."""
+    with stream:                  # closed at the end, not left to the garbage collector
+        for line in stream:
+            log(f"mtx: {line.rstrip()}")
 
 
 def write_mediamtx_config(cameras, listen, port, extra):
