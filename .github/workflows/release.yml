@@ -1,0 +1,30 @@
+# Release for Windows users: push a tag like v1.0 and GitHub builds
+# cambridge-win-1.0.zip with win/make-zip.ps1 and attaches it to a new release.
+#
+#   git tag v1.0
+#   git push origin v1.0
+
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write   # create the release and upload the zip
+
+jobs:
+  windows-zip:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build zip
+        shell: pwsh
+        run: ./win/make-zip.ps1 -Version "$("$env:GITHUB_REF_NAME".TrimStart('v'))"
+
+      - name: Create release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$env:GITHUB_REF_NAME" (Get-ChildItem dist/*.zip) --title "cambridge $env:GITHUB_REF_NAME" --generate-notes
