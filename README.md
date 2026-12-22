@@ -1,51 +1,51 @@
 # cam
 
-**cambridge** lässt Reolink-Akkukameras (Argus MagiCam am Home Hub, Türklingel) in Blue Iris
-wie normale RTSP-Kameras aussehen. Ohne Ereignis zeigt MediaMTX ein Schwarzbild; bei einem
-Ereignis wird ein Clip eingespielt: per FTP von der Kamera hochgeladen oder als Livestream
-vom Hub geholt. Blue Iris greift nie selbst auf Hub oder Kamera zu, die Akkus werden geschont.
+**cambridge** makes Reolink battery cameras (Argus MagiCam on the Home Hub, doorbell) look
+like ordinary RTSP cameras to Blue Iris. Without an event, MediaMTX shows a black picture; on
+an event, a clip is played in: uploaded by the camera via FTP or fetched as a live stream
+from the hub. Blue Iris never accesses the hub or the camera itself, which spares the batteries.
 
-## Installieren
+## Installation
 
 - Windows: [win/README.md](win/README.md)
 - Docker: [docker/README.md](docker/README.md)
 
-## Ordner
+## Folders
 
-| Ordner | Inhalt |
+| Folder | Contents |
 |---|---|
-| `cambridge/` | Das Programm, einmal für alle Umgebungen: `cambridge.py`, `tray.py` (Symbol neben der Uhr, nur Windows), `cambridge.example.toml` (alle Einstellungen erklärt), `tests/` |
-| `win/` | Windows: `setup.bat`, `start.bat`, `get_tools.py`. Anleitung in [win/README.md](win/README.md) |
-| `docker/` | Docker: `Dockerfile`, `docker-compose.yml`. Anleitung in [docker/README.md](docker/README.md) |
-| `sampleclips/` | Beispielclips zum Testen, nicht in Git |
+| `cambridge/` | The program, once for all environments: `cambridge.py`, `tray.py` (icon next to the clock, Windows only), `cambridge.example.toml` (all settings explained), `tests/` |
+| `win/` | Windows: `setup.bat`, `start.bat`, `get_tools.py`. Instructions in [win/README.md](win/README.md) |
+| `docker/` | Docker: `Dockerfile`, `docker-compose.yml`. Instructions in [docker/README.md](docker/README.md) |
+| `sampleclips/` | Sample clips for testing, not in Git |
 
-Die frühere reine FTP-Version (`cam_bridge`) ist mit dem Git-Tag `ftp-version` abrufbar:
+The earlier FTP-only version (`cam_bridge`) is available with the Git tag `ftp-version`:
 `git checkout ftp-version -- ftp`
 
-## Aufruf
+## Usage
 
 ```
-cambridge.py [--terminal] [--config DATEI] [--data ORDNER]
+cambridge.py [--terminal] [--config FILE] [--data FOLDER]
 ```
 
-- `--terminal`: Konsole statt Symbol neben der Uhr (außerhalb von Windows immer)
-- `--config`: Einstellungen, Standard `cambridge.toml` neben `cambridge.py`
-- `--data`: Ordner für alles Geschriebene (Uploads, Schwarzbilder, MediaMTX-Config, Log);
-  relative Pfade der Einstellungen gelten ab hier. Standard: Ordner von `cambridge.py`
+- `--terminal`: console instead of the icon next to the clock (always outside Windows)
+- `--config`: settings, default `cambridge.toml` next to `cambridge.py`
+- `--data`: folder for everything written (uploads, black pictures, MediaMTX config, log);
+  relative paths in the settings count from here. Default: folder of `cambridge.py`
 
-Kennwörter stehen nie in den Einstellungen, nur der Name einer Umgebungsvariablen (`password_env`).
+Passwords are never in the settings, only the name of an environment variable (`password_env`).
 
 ## Release
 
-Auf GitHub unter Releases → „Draft a new release“ einen neuen Tag wie `v1.0` auf `main`
-anlegen und veröffentlichen, oder `git tag v1.0` und `git push origin v1.0`. Dann baut
-GitHub (`.github/workflows/release.yml`) mit `make-zip.ps1` `cambridge-win-1.0.zip` und
-`cambridge-docker-1.0.zip` und hängt sie ans Release. Das Docker-Zip enthält alles zum
-Bauen des Images (Programm, Dockerfile, Compose-Datei, Vorlagen).
+On GitHub under Releases → "Draft a new release", create a new tag such as `v1.0` on `main`
+and publish, or `git tag v1.0` and `git push origin v1.0`. GitHub then builds
+(`.github/workflows/release.yml`) `cambridge-win-1.0.zip` and `cambridge-docker-1.0.zip`
+with `make-zip.ps1` and attaches them to the release. The Docker zip contains everything
+needed to build the image (program, Dockerfile, Compose file, templates).
 
-Zips lokal bauen: `powershell -ExecutionPolicy Bypass -File make-zip.ps1` ergibt beide
-in `dist\`. Version: Tag `v*` auf dem Commit, sonst die Commit-Kennung, oder `-Version 1.0`.
-Nicht committete Änderungen meldet das Skript.
+Building the zips locally: `powershell -ExecutionPolicy Bypass -File make-zip.ps1` puts both
+into `dist\`. Version: tag `v*` on the commit, otherwise the commit id, or `-Version 1.0`.
+The script reports uncommitted changes.
 
 ## Tests
 
@@ -53,9 +53,8 @@ Nicht committete Änderungen meldet das Skript.
 .venv\Scripts\python.exe -m unittest discover -s cambridge\tests -v
 ```
 
-`test_config.py` braucht nichts außer Python (unter 1 s). `test_bridge.py` startet echtes
-ffmpeg und MediaMTX (etwa 20 s): einen FTP-Upload mit Login und einen Stream-Clip mit
-nachgebautem Hub. ffmpeg und MediaMTX werden in `win\ffmpeg`, `win\mediamtx` oder im
-Suchpfad gesucht, oder über `CAMBRIDGE_FFMPEG` und `CAMBRIDGE_MEDIAMTX` angegeben; fehlen
-sie, wird `test_bridge.py` übersprungen. Die Tests benutzen die Ports 8591, 2191, 8599 und
-50120-50130.
+`test_config.py` needs nothing but Python (under 1 s). `test_bridge.py` starts real ffmpeg
+and MediaMTX (about 20 s): an FTP upload with login and a stream clip with a simulated hub.
+ffmpeg and MediaMTX are looked for in `win\ffmpeg`, `win\mediamtx` or the search path, or
+given with `CAMBRIDGE_FFMPEG` and `CAMBRIDGE_MEDIAMTX`; if they are missing, `test_bridge.py`
+is skipped. The tests use the ports 8591, 2191, 8599 and 50120-50130.
