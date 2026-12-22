@@ -5,6 +5,11 @@ wie normale RTSP-Kameras aussehen. Ohne Ereignis zeigt MediaMTX ein Schwarzbild;
 Ereignis wird ein Clip eingespielt: per FTP von der Kamera hochgeladen oder als Livestream
 vom Hub geholt. Blue Iris greift nie selbst auf Hub oder Kamera zu, die Akkus werden geschont.
 
+## Installieren
+
+- Windows: [win/README.md](win/README.md)
+- Docker: [docker/README.md](docker/README.md)
+
 ## Ordner
 
 | Ordner | Inhalt |
