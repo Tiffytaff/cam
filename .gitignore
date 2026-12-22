@@ -22,6 +22,9 @@ mediamtx.generated.yml
 # Test clips
 sampleclips/
 
+# Development tools (e.g. tools/actionlint.exe)
+tools/
+
 # Personal: editor settings, old test folder in the root
 cam.code-workspace
 test/
