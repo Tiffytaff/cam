@@ -236,3 +236,6 @@ test/
 win/cambridge.toml
 sampleclips/
 mediamtx.generated.yml
+
+# docker: the settings and passwords on the system
+docker/config/

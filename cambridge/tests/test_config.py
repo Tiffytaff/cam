@@ -191,6 +191,16 @@ class Helpers(ProgramTest):
         self.assertEqual(Path(cambridge.FFMPEG), tools / ("ffmpeg" + exe))
         self.assertEqual(Path(cambridge.FFPROBE), tools / ("ffprobe" + exe))
 
+    def test_mediamtx_from_path(self):
+        exe = ".exe" if os.name == "nt" else ""
+        tools = self.folder / "tools"
+        tools.mkdir()
+        (tools / ("mediamtx" + exe)).write_bytes(b"")
+        (tools / ("mediamtx" + exe)).chmod(0o755)
+        with mock.patch.dict(os.environ, {"PATH": str(tools)}):
+            self.assertEqual(cambridge.find_program("mediamtx", "MediaMTX"), tools / ("mediamtx" + exe))
+        self.assertExits("MediaMTX not found", cambridge.find_program, "mediamtx/none.exe", "MediaMTX")
+
 
 if __name__ == "__main__":
     unittest.main()

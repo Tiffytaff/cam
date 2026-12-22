@@ -18,12 +18,14 @@ keep_days = 14                 # aeltere Dateien in upload_dir werden geloescht 
 ffmpeg = "ffmpeg/bin/ffmpeg.exe"   # ffprobe im selben Ordner; nur "ffmpeg" = im Suchpfad (PATH)
 rtsp_listen = "127.0.0.1"      # "0.0.0.0" = auch andere PCs im Netz duerfen sich verbinden (kein Kennwort!)
 rtsp_port = 8554               # Port der Adressen fuer Blue Iris
-mediamtx_exe = "mediamtx/mediamtx.exe"   # wird gestartet, falls noch nicht laufend
+mediamtx_exe = "mediamtx/mediamtx.exe"   # wird gestartet, falls noch nicht laufend; nur "mediamtx" = im PATH
 
 [ftp]                          # der FTP-Server (laeuft nur, wenn eine Kamera upload_type = "ftp" hat)
 port = 2121
 passive_ports = "50000-50010"
 upload_dir = "ftp_upload"
+# masquerade_address = "192.168.178.10"   # nur Docker mit Port-Zuordnung: IP des Docker-Hosts,
+#                                         # die die Kameras im passiven Modus fuer die Daten bekommen
 # Login: Standard user = "anonymous" (ohne Kennwort). Fuer Kameras, die nicht anonym hochladen:
 # ein anderer user mit password_env (NAME einer Umgebungsvariablen, das Kennwort steht nie hier).
 # user = "cam"

@@ -32,6 +32,7 @@ keep_days = 0
 [ftp]
 port = {FTP_PORT}
 passive_ports = "50120-50130"
+masquerade_address = "127.0.0.1"
 upload_dir = "up"
 [black]
 noise = 0
@@ -85,6 +86,7 @@ class FtpPath(BridgeTest):
             config = cambridge.load_config(self.write_config(text + camera_toml(block=FTP_BLOCK)))
         self.start_bridge(config)
         self.expect("FTP login: cam", 1)
+        self.expect("FTP passive mode answers with 127.0.0.1", 1)
         clip = self.folder / "Cam_00_test.mp4"
         make_clip(clip)
 

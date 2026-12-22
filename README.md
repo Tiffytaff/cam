@@ -11,7 +11,7 @@ vom Hub geholt. Blue Iris greift nie selbst auf Hub oder Kamera zu, die Akkus we
 |---|---|
 | `cambridge/` | Das Programm, einmal für alle Umgebungen: `cambridge.py`, `tray.py` (Symbol neben der Uhr, nur Windows), `cambridge.example.toml` (alle Einstellungen erklärt), `tests/` |
 | `win/` | Windows: `deploy.bat`, `setup.bat`, `start.bat`. Anleitung in [win/README.md](win/README.md) |
-| `docker/` | Docker-Version (in Arbeit) |
+| `docker/` | Docker: `Dockerfile`, `docker-compose.yml`. Anleitung in [docker/README.md](docker/README.md) |
 | `sampleclips/` | Beispielclips zum Testen, nicht in Git |
 
 Die frühere reine FTP-Version (`cam_bridge`) ist mit dem Git-Tag `ftp-version` abrufbar:

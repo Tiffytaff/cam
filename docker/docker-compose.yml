@@ -1,0 +1,27 @@
+# Start:  docker compose up -d --build      Log:  docker compose logs -f
+# Passwords come from docker/.env (not in Git), e.g.:  REOLINK_CAM_PWD=...
+services:
+  cambridge:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: cambridge
+    restart: unless-stopped
+    init: true                      # reaps ended ffmpeg processes, passes on docker stop
+    stop_grace_period: 30s          # time to log out of the hubs
+    environment:
+      TZ: Europe/Berlin
+      REOLINK_CAM_PWD: ${REOLINK_CAM_PWD:?set REOLINK_CAM_PWD in docker/.env}
+      # CAM_FTP_PWD: ${CAM_FTP_PWD}            # only with [ftp] user / password_env
+    volumes:
+      - ./config:/config:ro         # cambridge.toml from the system
+      - cambridge-data:/data        # uploads, black files, generated MediaMTX config, log
+    ports:
+      - "8554:8554"                 # RTSP for Blue Iris
+      - "2121:2121"                 # FTP control (cameras)
+      - "50000-50010:50000-50010"   # FTP passive data: set [ftp] masquerade_address
+    # Alternative on Linux: the host network, then no ports and no masquerade_address
+    # network_mode: host
+
+volumes:
+  cambridge-data:

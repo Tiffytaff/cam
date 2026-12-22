@@ -26,6 +26,7 @@ import logging.handlers
 import os
 import re
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -95,7 +96,7 @@ def read_toml(path):
 def load_config(path):
     path = Path(path)
     if not path.exists():
-        sys.exit(f"{path.name} is missing - run setup.bat and fill it in")
+        sys.exit(f"{path} is missing - copy cambridge.example.toml to it and fill it in")
     config = read_toml(path)
     config.setdefault("global", {})
     config.setdefault("black", {})
@@ -161,16 +162,22 @@ def load_config(path):
     return config
 
 
+def find_program(name, what):
+    """A program from the settings: a path (relative to the data folder) or a bare name in PATH."""
+    path = DATA_DIR / name
+    if path.is_file():
+        return path
+    bare = Path(name).name == name
+    found = shutil.which(name) if bare else None
+    if found is None:
+        sys.exit(f"{what} not found: {path}" + (" (nor in PATH)" if bare else ""))
+    return Path(found)
+
+
 def prepare(config):
-    """Set the ffmpeg paths: relative to the data folder, or a bare name searched in PATH."""
+    """Set the ffmpeg paths."""
     global FFMPEG, FFPROBE
-    name = config["global"].get("ffmpeg", "ffmpeg/bin/ffmpeg.exe")
-    exe = DATA_DIR / name
-    if not exe.is_file():
-        found = shutil.which(name) if Path(name).name == name else None
-        if found is None:
-            sys.exit(f"ffmpeg not found: {exe}" + ("" if Path(name).name != name else " (nor in PATH)"))
-        exe = Path(found)
+    exe = find_program(config["global"].get("ffmpeg", "ffmpeg/bin/ffmpeg.exe"), "ffmpeg")
     # ffprobe lies next to ffmpeg and has the same ending (ffmpeg.exe -> ffprobe.exe)
     probe = exe.with_name(exe.name.replace("ffmpeg", "ffprobe"))
     if not probe.is_file():
@@ -280,10 +287,11 @@ def start_mediamtx(settings, cameras, extra):
     if port_is_open(port):
         log("MediaMTX is already running")
         return None
+    exe = find_program(settings.get("mediamtx_exe", "mediamtx/mediamtx.exe"), "MediaMTX")
     log(f"starting MediaMTX on {listen}:{port}")
     config_file = write_mediamtx_config(cameras, listen, port, extra)
     process = subprocess.Popen(
-        [str(DATA_DIR / settings.get("mediamtx_exe", "mediamtx/mediamtx.exe")), str(config_file)],
+        [str(exe), str(config_file)],
         cwd=DATA_DIR,             # the paths in the config are relative to this folder
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         text=True, encoding="utf-8", errors="replace",
@@ -490,6 +498,10 @@ def create_ftp_server(ftp, upload_dir, cameras, deliver):
     first, last = ftp.get("passive_ports", "50000-50010").split("-")
     UploadHandler.authorizer = authorizer
     UploadHandler.passive_ports = range(int(first), int(last) + 1)
+    if ftp.get("masquerade_address"):
+        # address for the data connections, as the cameras see it (e.g. the Docker host)
+        UploadHandler.masquerade_address = ftp["masquerade_address"]
+        log(f"FTP passive mode answers with {ftp['masquerade_address']}")
     port = ftp.get("port", 2121)
     log(f"FTP server on port {port}, uploads go to {upload_dir}")
     return FTPServer(("0.0.0.0", port), UploadHandler)
@@ -897,6 +909,8 @@ def main(args):
         sys.path.insert(0, str(BASE_DIR))
         import tray               # only needed here (pystray, Pillow)
         quit_requested = tray.start(NAME, log_file, DATA_DIR)
+    # docker stop (and service managers) send SIGTERM: stop cleanly, log out of the hubs
+    signal.signal(signal.SIGTERM, lambda *_: (log("SIGTERM - stopping"), quit_requested.set()))
     try:
         asyncio.run(run_bridge(config, quit_requested))
     except KeyboardInterrupt:
