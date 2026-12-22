@@ -1,4 +1,4 @@
 pyftpdlib>=2.0.1
-reolink-aio>=0.24
+reolink-aio>=0.25
 pystray>=0.19
 Pillow>=10
