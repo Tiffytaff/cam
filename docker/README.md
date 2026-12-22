@@ -47,5 +47,8 @@ die IP im Container, nicht die des Hosts.
 
 Standard ist die Port-Zuordnung (8554, 2121, 50000-50010). Unter Linux geht auch das
 Host-Netz: in `docker-compose.yml` `network_mode: host` einschalten und `ports` entfernen;
-dann braucht es kein `masquerade_address`. Mit Docker Desktop (Windows, Mac) geht das nicht.
+dann braucht es kein `masquerade_address`. Mit Docker Desktop (Windows, Mac) ab Version 4.34
+als Option (Settings → Resources → Network → „Enable host networking“, Anmeldung bei Docker
+nötig), ungetestet; der Verkehr läuft dort weiter über Docker Desktop, `masquerade_address`
+ist vermutlich trotzdem nötig.
 Wer andere Ports will, ändert sie in der Toml und in `ports` gleich.
