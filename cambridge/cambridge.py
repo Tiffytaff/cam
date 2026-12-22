@@ -13,8 +13,8 @@ Usage:  .venv\Scripts\python.exe cambridge.py [--terminal] [--config FILE] [--da
         --config    settings file (default: cambridge.toml in the folder of this script)
         --data      folder for everything that is written: ftp_upload, black_*.mp4,
                     mediamtx.generated.yml, log (default: folder of this script).
-                    Relative paths in the settings count from here; ffmpeg, mediamtx and
-                    tray.py stay in the folder of this script.
+                    Relative paths in the settings (also ffmpeg, mediamtx_exe) count from here.
+                    ffmpeg may also be a bare name like "ffmpeg": then it is searched in PATH.
 Settings:  cambridge.toml (copy of cambridge.example.toml)     Log: see [global] log
 Passwords: only the NAME of an environment variable is in the settings (password_env)
 Test FTP:  curl.exe -T "some clip.mp4" ftp://127.0.0.1:2121/
@@ -25,6 +25,7 @@ import logging
 import logging.handlers
 import os
 import re
+import shutil
 import socket
 import subprocess
 import sys
@@ -35,7 +36,7 @@ import warnings
 from pathlib import Path
 from urllib.parse import quote
 
-BASE_DIR = Path(__file__).parent      # the program: script, ffmpeg, mediamtx
+BASE_DIR = Path(__file__).parent      # the program: cambridge.py, tray.py
 DATA_DIR = BASE_DIR                      # everything written (set by --data)
 NAME = "cambridge"
 FFMPEG = FFPROBE = ""             # set from the settings in prepare()
@@ -86,12 +87,16 @@ def setup_logging(path):
 
 # ---------------------------------------------------------------- settings
 
+def read_toml(path):
+    """utf-8-sig: a BOM at the start (PowerShell 5.1, some editors) is ignored."""
+    return tomllib.loads(Path(path).read_text(encoding="utf-8-sig"))
+
+
 def load_config(path):
     path = Path(path)
     if not path.exists():
         sys.exit(f"{path.name} is missing - run setup.bat and fill it in")
-    with open(path, "rb") as file:
-        config = tomllib.load(file)
+    config = read_toml(path)
     config.setdefault("global", {})
     config.setdefault("black", {})
     config["camera"] = [c for c in config.get("camera", []) if c.get("enabled", True)]
@@ -157,13 +162,20 @@ def load_config(path):
 
 
 def prepare(config):
-    """Set the ffmpeg paths (relative paths count from this folder)."""
+    """Set the ffmpeg paths: relative to the data folder, or a bare name searched in PATH."""
     global FFMPEG, FFPROBE
-    exe = BASE_DIR / config["global"].get("ffmpeg", "ffmpeg/bin/ffmpeg.exe")
-    FFMPEG = str(exe)
-    FFPROBE = str(exe.with_name("ffprobe.exe"))
-    if not exe.exists():
-        sys.exit(f"ffmpeg not found: {exe}")
+    name = config["global"].get("ffmpeg", "ffmpeg/bin/ffmpeg.exe")
+    exe = DATA_DIR / name
+    if not exe.is_file():
+        found = shutil.which(name) if Path(name).name == name else None
+        if found is None:
+            sys.exit(f"ffmpeg not found: {exe}" + ("" if Path(name).name != name else " (nor in PATH)"))
+        exe = Path(found)
+    # ffprobe lies next to ffmpeg and has the same ending (ffmpeg.exe -> ffprobe.exe)
+    probe = exe.with_name(exe.name.replace("ffmpeg", "ffprobe"))
+    if not probe.is_file():
+        sys.exit(f"ffprobe not found: {probe}")
+    FFMPEG, FFPROBE = str(exe), str(probe)
 
 
 # ---------------------------------------------------------------- black pictures and MediaMTX
@@ -271,7 +283,7 @@ def start_mediamtx(settings, cameras, extra):
     log(f"starting MediaMTX on {listen}:{port}")
     config_file = write_mediamtx_config(cameras, listen, port, extra)
     process = subprocess.Popen(
-        [str(BASE_DIR / settings.get("mediamtx_exe", "mediamtx/mediamtx.exe")), str(config_file)],
+        [str(DATA_DIR / settings.get("mediamtx_exe", "mediamtx/mediamtx.exe")), str(config_file)],
         cwd=DATA_DIR,             # the paths in the config are relative to this folder
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         text=True, encoding="utf-8", errors="replace",
@@ -425,9 +437,10 @@ def cleanup_loop(folder, keep_days):
 def start_cleanup(upload_dir, keep_days):
     if keep_days <= 0:             # 0 = never delete
         return
-    # safety: never clean a folder that contains the program itself
-    if BASE_DIR.resolve().is_relative_to(upload_dir):
-        sys.exit(f"upload_dir must not be {upload_dir} - cleanup would delete the program")
+    # safety: never clean a folder that contains the program or the data folder itself
+    for folder in (BASE_DIR, DATA_DIR):
+        if folder.resolve().is_relative_to(upload_dir):
+            sys.exit(f"upload_dir must not be {upload_dir} - cleanup would delete {folder}")
     threading.Thread(target=cleanup_loop, args=(upload_dir, keep_days), daemon=True).start()
 
 
@@ -871,8 +884,7 @@ def main(args):
     # the log file name is in the settings: read them quietly first
     log_name = "cambridge.log"
     if config_file.exists():
-        with open(config_file, "rb") as file:
-            log_name = tomllib.load(file).get("global", {}).get("log", log_name)
+        log_name = read_toml(config_file).get("global", {}).get("log", log_name)
     log_file = DATA_DIR / log_name
     setup_logging(log_file)
     log("cambridge starting")

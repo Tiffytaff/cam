@@ -1,6 +1,6 @@
 # Konfiguration fuer cambridge: FTP-Clips und Hub-Livestream in einem Programm.
 # Kopieren nach cambridge.toml (die kommt nicht in Git).
-# Relative Pfade gelten ab dem Programmordner.
+# Relative Pfade gelten ab dem Datenordner (--data, Standard: Ordner von cambridge.py).
 #
 # Jeder [[camera]]-Eintrag ist eine Kamera in Blue Iris und hat EINE Quelle:
 # upload_type = "ftp" oder "rtsp". Darunter steht der Block der gewaehlten Quelle
@@ -15,7 +15,7 @@
 [global]
 log = "cambridge.log"          # alle Meldungen, hoechstens 5 Dateien zu je 5 MB
 keep_days = 14                 # aeltere Dateien in upload_dir werden geloescht (0 = nie)
-ffmpeg = "ffmpeg/bin/ffmpeg.exe"   # ffprobe.exe wird im selben Ordner gesucht
+ffmpeg = "ffmpeg/bin/ffmpeg.exe"   # ffprobe im selben Ordner; nur "ffmpeg" = im Suchpfad (PATH)
 rtsp_listen = "127.0.0.1"      # "0.0.0.0" = auch andere PCs im Netz duerfen sich verbinden (kein Kennwort!)
 rtsp_port = 8554               # Port der Adressen fuer Blue Iris
 mediamtx_exe = "mediamtx/mediamtx.exe"   # wird gestartet, falls noch nicht laufend
