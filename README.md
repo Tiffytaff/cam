@@ -1,9 +1,31 @@
-# cam
+# cambridge
 
-**cambridge** makes Reolink battery cameras (Argus MagiCam on the Home Hub, doorbell) look
-like ordinary RTSP cameras to Blue Iris. Without an event, MediaMTX shows a black picture; on
-an event, a clip is played in: uploaded by the camera via FTP or fetched as a live stream
-from the hub. Blue Iris never accesses the hub or the camera itself, which spares the batteries.
+Turns cameras that cannot or should not stream all the time into ordinary RTSP cameras
+for Blue Iris (other RTSP software should work too, untested). Each camera gets a
+permanent RTSP address that shows a black picture; when something happens, the
+recording is played in.
+
+The picture comes one of two ways, chosen per camera:
+
+### FTP: any camera that uploads clips
+
+Many cameras, doorbells and NVRs can upload a video clip via FTP when they detect
+motion. cambridge is the FTP server for them, recognizes the camera by the start of the
+file name and plays the clip into its stream, converting it (e.g. H.265 to H.264) if
+needed. Nothing here is brand-specific: whatever uploads MP4 files via FTP works.
+
+### Stream: Reolink Home Hub and battery cameras
+
+cambridge listens to the events of a Reolink Home Hub (person, animal, vehicle, ...).
+On an event it fetches the live stream from the hub and passes it on until the event
+is over. The picture is there about 2 seconds after the event, instead of after the
+recording and the upload as with FTP, but this only works with Reolink.
+
+Either way, the video software never connects to the camera itself, so battery cameras
+only wake up when there is something to see.
+
+Tested with: Reolink Argus MagiCam on the Home Hub (FTP and stream), Reolink doorbell
+(FTP, H.265), Blue Iris.
 
 ## Installation
 
