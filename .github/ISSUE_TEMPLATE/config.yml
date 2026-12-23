@@ -1,5 +1,2 @@
+# Only the templates; security problems: GitHub adds "Report a security vulnerability" itself
 blank_issues_enabled: false
-contact_links:
-  - name: Report a security problem
-    url: https://github.com/Tiffytaff/cambridge/security/advisories/new
-    about: Please do not open a public issue for security problems; report them privately here.
