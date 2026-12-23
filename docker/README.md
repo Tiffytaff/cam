@@ -13,7 +13,7 @@ The image is built on your own system, so arm64 works too (Raspberry Pi, NAS).
 ## Setup
 
 1. Download `cambridge-docker-<version>.zip` from the
-   [releases page](https://github.com/Tiffytaff/cam/releases/latest) and unpack it. It contains the
+   [releases page](https://github.com/Tiffytaff/cambridge/releases/latest) and unpack it. It contains the
    folder `cambridge` with the program (`cambridge/`) and this folder (`docker/`: Dockerfile,
    `docker-compose.yml`, `.env.example`, these instructions). Everything else happens in
    the folder `docker/`.
