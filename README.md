@@ -54,6 +54,23 @@ cambridge.py [--terminal] [--config FILE] [--data FOLDER]
 
 Passwords are never in the settings, only the name of an environment variable (`password_env`).
 
+## Security
+
+cambridge is meant for the home network. **Never forward its ports in the router**
+(RTSP 8554, FTP 2121 and 50000-50010): there is nothing in it that is made for the internet.
+
+- **FTP is anonymous by default**, because many cameras can only upload that way. Any
+  device in the network can then list the clip names (not download them), upload files
+  and fill the disk until `keep_days` cleans up. Whatever is uploaded with a matching name
+  is shown as that camera's picture. If the camera supports it, use a login
+  (`[ftp] user` and `password_env` in the settings).
+- **FTP is not encrypted**, the login included. Most cameras support nothing else, so
+  cambridge offers plain FTP only.
+- **RTSP has no password.** With the default `rtsp_listen = "127.0.0.1"` only the same PC
+  can watch; with `"0.0.0.0"` every device in the network can.
+- **Hub and camera passwords** are only read from environment variables and are hidden in
+  the log.
+
 ## Release
 
 On GitHub under Releases → "Draft a new release", create a new tag such as `v1.0` on `main`
