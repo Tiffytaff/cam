@@ -1,0 +1,81 @@
+name: Bug report
+description: Something does not work as described
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! The details below help to find the cause.
+        **Never paste passwords.** cambridge hides them in its log, but please check
+        what you paste (settings, log, environment).
+        Security problems do not belong here: see [SECURITY.md](https://github.com/Tiffytaff/cambridge/blob/main/.github/SECURITY.md).
+
+  - type: input
+    id: version
+    attributes:
+      label: cambridge version
+      description: Release (e.g. 0.1 from cambridge-win-0.1.zip) or commit
+      placeholder: "0.1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Runs on
+      options:
+        - Windows (zip with start.bat)
+        - Docker
+        - Other (please describe below)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: source
+    attributes:
+      label: Source of the affected camera
+      options:
+        - FTP (upload_type = "ftp")
+        - Stream (upload_type = "rtsp")
+        - Both / not camera-related
+    validations:
+      required: true
+
+  - type: input
+    id: camera
+    attributes:
+      label: Camera model
+      description: Make and model, and the hub if there is one
+      placeholder: "Reolink Argus MagiCam on the Home Hub"
+    validations:
+      required: true
+
+  - type: input
+    id: viewer
+    attributes:
+      label: Video software
+      placeholder: "Blue Iris 5.9"
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Steps to reproduce, if you know them
+    validations:
+      required: true
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Log excerpt
+      description: >
+        From cambridge.log (Windows) or `docker compose logs` (Docker), from a while
+        before the problem until after it. No passwords!
+      render: text
+
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings
+      description: The relevant part of cambridge.toml (the camera entry, [ftp], [global])
+      render: toml
