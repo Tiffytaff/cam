@@ -41,9 +41,6 @@ Tested with: Reolink Argus MagiCam on the Home Hub (FTP and stream), Reolink doo
 | `docker/` | Docker: `Dockerfile`, `docker-compose.yml`. Instructions in [docker/README.md](docker/README.md) |
 | `sampleclips/` | Sample clips for testing, not in Git |
 
-The earlier FTP-only version (`cam_bridge`) is available with the Git tag `ftp-version`:
-`git checkout ftp-version -- ftp`
-
 ## Usage
 
 ```
