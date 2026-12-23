@@ -1,9 +1,8 @@
 # cambridge on Windows
 
-FTP version and stream version in one program. Each camera gets an RTSP address in Blue Iris
-(`rtsp://<IP>:8554/<name>`), a black picture when there is no event.
-Source per camera: `upload_type = "ftp"` (clips from the FTP server) or `"rtsp"`
-(live stream from the Home Hub on an event). Only one clip per camera is sent at a time.
+What cambridge does, FTP for any camera or stream for Reolink: see the
+[project page](https://github.com/Tiffytaff/cam#readme). Each camera gets an RTSP address for Blue Iris
+(`rtsp://<IP>:8554/<name>`), chosen per camera with `upload_type = "ftp"` or `"rtsp"`.
 
 ## Installation
 
