@@ -7,7 +7,8 @@ What cambridge does, FTP for any camera or stream for Reolink: see the
 ## Installation
 
 1. Install Python from python.org (tick "Add python.exe to PATH").
-2. Download `cambridge-win-<version>.zip` and unpack it, e.g. to `C:\Progs`
+2. Download `cambridge-win-<version>.zip` from the
+   [releases page](https://github.com/Tiffytaff/cam/releases/latest) and unpack it, e.g. to `C:\Progs`
    (gives `C:\Progs\cambridge`).
 3. Double-click `setup.bat` in the folder. It creates `.venv`, downloads ffmpeg and
    MediaMTX (fixed versions, checksum verified) and creates `cambridge.toml`.
