@@ -1,0 +1,34 @@
+name: Feature request
+description: An idea for cambridge, or a camera that should work with it
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome. Reports that a camera works (or does not) via FTP help others too.
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like cambridge to do?
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why? What do you want to achieve with it?
+    validations:
+      required: true
+
+  - type: input
+    id: camera
+    attributes:
+      label: Camera model, if it is about a camera
+      placeholder: "make and model, hub if there is one"
+
+  - type: textarea
+    id: other
+    attributes:
+      label: Anything else
+      description: How you solve it today, links, examples
