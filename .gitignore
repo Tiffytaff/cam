@@ -26,5 +26,5 @@ sampleclips/
 tools/
 
 # Personal: editor settings, old test folder in the root
-cam.code-workspace
+*.code-workspace
 test/
