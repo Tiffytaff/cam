@@ -1,9 +1,9 @@
 # cambridge
 
-Turns cameras that cannot or should not stream all the time into ordinary RTSP cameras
-for Blue Iris (other RTSP software should work too, untested). Each camera gets a
-permanent RTSP address that shows a black picture; when something happens, the
-recording is played in.
+Turns cameras that cannot or should not stream all the time (e.g. battery cameras) into
+ordinary RTSP cameras for Blue Iris (other RTSP software should work too, untested). Each
+camera gets a permanent RTSP address that shows a black picture; when something happens,
+the recording is played in.
 
 The picture comes one of two ways, chosen per camera:
 
@@ -14,12 +14,15 @@ motion. cambridge is the FTP server for them, recognizes the camera by the start
 file name and plays the clip into its stream, converting it (e.g. H.265 to H.264) if
 needed. Nothing here is brand-specific: whatever uploads MP4 files via FTP works.
 
-### Stream: Reolink Home Hub and battery cameras
+### Stream: Reolink cameras with events
 
-cambridge listens to the events of a Reolink Home Hub (person, animal, vehicle, ...).
-On an event it fetches the live stream from the hub and passes it on until the event
-is over. The picture is there about 2 seconds after the event, instead of after the
-recording and the upload as with FTP, but this only works with Reolink.
+cambridge listens to the events of a Reolink device (person, animal, vehicle, ...):
+a camera or doorbell connected directly, or a Home Hub or NVR with cameras behind it
+(e.g. battery cameras). On an event it fetches the live stream and passes it on until
+the event is over. The picture is there about 2 seconds after the event, instead of
+after the recording and the upload as with FTP. The device only has to report events
+and deliver an RTSP stream when asked; it does not need to stream all the time. This
+way only works with Reolink, and so far it is only tested with the Home Hub.
 
 Either way, the video software never connects to the camera itself, so battery cameras
 only wake up when there is something to see.
