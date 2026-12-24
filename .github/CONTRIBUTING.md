@@ -18,7 +18,7 @@ python -m venv .venv
 .venv\Scripts\python.exe -m unittest discover -s cambridge\tests -v
 ```
 
-`test_bridge.py` needs ffmpeg and MediaMTX; see "Tests" in the [README](../README.md#tests).
+`test_bridge.py` needs ffmpeg and MediaMTX; see [DEVELOPMENT.md](../DEVELOPMENT.md#tests).
 Please make sure all tests pass before opening a pull request.
 
 ## Rules
