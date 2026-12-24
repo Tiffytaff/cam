@@ -36,6 +36,8 @@ With a console: `.venv\Scripts\python.exe cambridge.py --terminal`. Parameters:
   in the settings count from here (default: folder of `cambridge.py`)
 
 The settings are explained in `cambridge.example.toml`; changes take effect after a restart.
+Settings, Blue Iris and what to check when nothing shows up:
+[setup in detail](https://github.com/Tiffytaff/cambridge/blob/main/docs/setup.md).
 
 ## In the repository
 
@@ -43,4 +45,4 @@ The program is in `..\cambridge`, here is only what Windows needs. `setup.bat` a
 `start.bat` also work here: they take the program from `..\cambridge` and an existing
 `..\.venv`.
 
-The zip for users is built at a release, see "Release" in the README of the root folder.
+The zip for users is built at a release, see "Release" in [DEVELOPMENT.md](../DEVELOPMENT.md#release).
