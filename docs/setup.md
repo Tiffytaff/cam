@@ -47,9 +47,12 @@ Where the values come from:
 | `width`, `height`, `fps` | The camera's recording settings in the app (resolution, frame rate), or the properties of an uploaded clip. |
 | `codec` | `h264` unless your video software shows H.265; with `transcode = true` cambridge converts. |
 | `match` | The start of the file names the camera uploads; look into `ftp_upload` after a first upload. Reolink uses the camera's name from the app. |
-| `channel` | Position of the camera on the hub or NVR, counted from 0. Default 0. |
-| `path` | Stream path on the device: `/Preview_01_main` for channel 0, `/Preview_02_main` for channel 1, and so on; `_sub` instead of `_main` for the smaller stream (untested). |
+| `channel` | Position of the camera on the hub or NVR, counted from 0; a camera without hub is 0. Default 0. A wrong value stops cambridge with a log line that lists the channels with their names from the app, e.g. `0 = Magic 1, 1 = Magic 2`. |
+| `path` | Stream path on the device: `/Preview_01_main` for channel 0, `/Preview_02_main` for channel 1, and so on; `_sub` instead of `_main` for the smaller stream (untested). It has to belong to the same camera as `channel`: events come by channel, the video by path, and cambridge does not check that they match. |
 | `types` | Events that start the stream. Default `["people", "dog_cat"]`; also `vehicle`, `visitor` (doorbell), `motion` and what else the device reports. |
+
+All stream cameras with the same `ip`, `user` and password share one connection to the hub
+or NVR; `channel` tells them apart.
 
 The password is set as an environment variable, never in the file: on Windows
 `setx REOLINK_CAM_PWD "..."` and open a new window; in Docker in `docker/.env`.
