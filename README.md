@@ -12,37 +12,41 @@ The picture comes one of two ways, chosen per camera:
 Many cameras, doorbells and NVRs can upload a video clip via FTP when they detect
 motion. cambridge is the FTP server for them, recognizes the camera by the start of the
 file name and plays the clip into its stream, converting it (e.g. H.265 to H.264) if
-needed. Nothing here is brand-specific: whatever uploads MP4 files via FTP works.
+needed. Nothing here is brand-specific: whatever uploads MP4 files via FTP works. The
+file name has to start with the camera's `match` value from the settings (e.g. `Klingel_`).
 
 ### Stream: Reolink cameras with events
 
-cambridge listens to the events of a Reolink device (person, animal, vehicle, ...):
-a camera or doorbell connected directly, or a Home Hub or NVR with cameras behind it
-(e.g. battery cameras). On an event it fetches the live stream and passes it on until
-the event is over. The picture is there about 2 seconds after the event, instead of
-after the recording and the upload as with FTP. The device only has to report events
-and deliver an RTSP stream when asked; it does not need to stream all the time. This
-way only works with Reolink, and so far it is only tested with the Home Hub.
+cambridge listens to the events of a Reolink device (person, animal, vehicle, ...) and
+passes on only the kinds you choose. As soon as a battery camera wakes up, cambridge
+starts buffering its stream, so the picture begins before the camera has decided what it
+saw; if no wanted event follows within `buffer_seconds`, the buffer is dropped. Otherwise
+the stream is passed on until the event is over.
+
+The device has to report events and deliver an RTSP stream when asked; it does not need
+to stream all the time. As far as known, Reolink battery cameras have no RTSP stream of
+their own and need a Home Hub or NVR. This way only works with Reolink, and so far it is
+only tested with the Home Hub.
 
 Either way, the video software never connects to the camera itself, so battery cameras
-only wake up when there is something to see.
+only wake up when there is something to see. The stream way is faster: the picture comes
+live, while FTP has to wait until the clip is recorded and uploaded.
 
-Tested with: Reolink Argus MagiCam on the Home Hub (FTP and stream), Reolink doorbell
-(FTP, H.265), Blue Iris.
+### Tested with
+
+| Device | Way | Connected via |
+|---|---|---|
+| Reolink Argus MagiCam | FTP and stream | Home Hub |
+| Reolink Battery Video Doorbell (2nd Gen) | FTP (H.265, 2048x2048) | Wi-Fi, no hub |
+
+Video software: Blue Iris. Works with another device? Please tell us in an issue.
 
 ## Installation
 
 - Windows: [win/README.md](win/README.md)
 - Docker: [docker/README.md](docker/README.md)
 
-## Folders
-
-| Folder | Contents |
-|---|---|
-| `cambridge/` | The program, once for all environments: `cambridge.py`, `tray.py` (icon next to the clock, Windows only), `cambridge.example.toml` (all settings explained), `tests/` |
-| `win/` | Windows: `setup.bat`, `start.bat`, `get_tools.py`. Instructions in [win/README.md](win/README.md) |
-| `docker/` | Docker: `Dockerfile`, `docker-compose.yml`. Instructions in [docker/README.md](docker/README.md) |
-| `sampleclips/` | Sample clips for testing, not in Git |
+Folders, tests and releases: [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Usage
 
@@ -73,30 +77,6 @@ cambridge is meant for the home network. **Never forward its ports in the router
   can watch; with `"0.0.0.0"` every device in the network can.
 - **Hub and camera passwords** are only read from environment variables and are hidden in
   the log.
-
-## Release
-
-On GitHub under Releases → "Draft a new release", create a new tag such as `v1.0` on `main`
-and publish, or `git tag v1.0` and `git push origin v1.0`. GitHub then builds
-(`.github/workflows/release.yml`) `cambridge-win-1.0.zip` and `cambridge-docker-1.0.zip`
-with `make-zip.ps1` and attaches them to the release. The Docker zip contains everything
-needed to build the image (program, Dockerfile, Compose file, templates).
-
-Building the zips locally: `powershell -ExecutionPolicy Bypass -File make-zip.ps1` puts both
-into `dist\`. Version: tag `v*` on the commit, otherwise the commit id, or `-Version 1.0`.
-The script reports uncommitted changes.
-
-## Tests
-
-```
-.venv\Scripts\python.exe -m unittest discover -s cambridge\tests -v
-```
-
-`test_config.py` needs nothing but Python (under 1 s). `test_bridge.py` starts real ffmpeg
-and MediaMTX (about 20 s): an FTP upload with login and a stream clip with a simulated hub.
-ffmpeg and MediaMTX are looked for in `win\ffmpeg`, `win\mediamtx` or the search path, or
-given with `CAMBRIDGE_FFMPEG` and `CAMBRIDGE_MEDIAMTX`; if they are missing, `test_bridge.py`
-is skipped. The tests use the ports 8591, 2191, 8599 and 50120-50130.
 
 ## License
 
