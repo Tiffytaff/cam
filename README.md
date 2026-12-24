@@ -45,6 +45,7 @@ Video software: Blue Iris. Works with another device? Please tell us in an issue
 
 - Windows: [win/README.md](win/README.md)
 - Docker: [docker/README.md](docker/README.md)
+- Settings, Blue Iris, troubleshooting: [docs/setup.md](docs/setup.md)
 
 Folders, tests and releases: [DEVELOPMENT.md](DEVELOPMENT.md).
 

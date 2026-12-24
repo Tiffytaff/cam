@@ -39,7 +39,8 @@ The image is built on your own system, so arm64 works too (Raspberry Pi, NAS).
 
 In Blue Iris: `rtsp://<docker-host>:8554/<name>`. In the hub/camera as FTP target:
 `<docker-host>`, port 2121. The line "address for Blue Iris on another PC" in the log shows
-`CAMBRIDGE_HOST_ADDRESS`.
+`CAMBRIDGE_HOST_ADDRESS`. Settings, Blue Iris and what to check when nothing shows up:
+[setup in detail](https://github.com/Tiffytaff/cambridge/blob/main/docs/setup.md).
 
 ## Operation
 
@@ -62,5 +63,5 @@ For other ports, change them in the toml and in `ports` alike.
 ## In the repository
 
 Same steps in the folder `docker/` of the repository; `docker/config/` and `docker/.env`
-are not in Git. The zip is built at a release, see "Release" in the
-[README of the root folder](../README.md).
+are not in Git. The zip is built at a release, see "Release" in
+[DEVELOPMENT.md](../DEVELOPMENT.md#release).
